@@ -19,7 +19,7 @@
 -->
 
 <style>
-  /* Add breathing room at the top of each section, between the header area and project cards */
+  /* Add breathing room at the top of each section */
   #publications,
   #work,
   #projects,
@@ -28,24 +28,163 @@
     padding-bottom: 3rem !important;
   }
 
-  /* Additional vertical gap between the section description text and the first project row */
-  #work .isotope,
-  #projects .isotope,
-  #creative .isotope {
-    margin-top: 2.5rem;
+  /* Full-width section headers and intro alignment */
+  #work .section-heading,
+  #publications .section-heading,
+  #projects .section-heading {
+    margin-bottom: 1.25rem !important;
   }
 
-  /* Same for the publication list */
-  #publications .col-12.col-lg-8,
-  #publications .col-lg-8 {
-    margin-top: 2.5rem;
+  /* Work & Research: responsive 2-column CSS Grid */
+  #work .project-showcase,
+  #projects .project-showcase {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: 1.5rem;
+    height: auto !important;
   }
 
-  /* Improve button and inline link legibility over background artwork */
+  @media (min-width: 992px) {
+    #work .project-showcase,
+    #projects .project-showcase {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Featured #1 full-width horizontal card */
+    #work .project-showcase > .isotope-item:first-child,
+    #projects .project-showcase > .isotope-item:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Neutralize Bootstrap column padding & any Isotope inline positioning */
+  #work .project-showcase > .isotope-item,
+  #projects .project-showcase > .isotope-item {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+  }
+
+  /* Translucent dark card surface for Work & Research cards */
+  #work .view-showcase,
+  #projects .view-showcase {
+    background: rgba(12, 12, 18, 0.60);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 0 !important;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Featured #1 card: horizontal layout on desktop (image left, text right) */
+  #work .project-showcase > .isotope-item:first-child .view-showcase > .row,
+  #projects .project-showcase > .isotope-item:first-child .view-showcase > .row {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    height: 100%;
+    align-items: center;
+  }
+
+  #work .project-showcase > .isotope-item:first-child .view-showcase img,
+  #projects .project-showcase > .isotope-item:first-child .view-showcase img {
+    max-height: 280px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto;
+    display: block;
+    border-radius: 6px;
+  }
+
+  /* Paired cards (#2 onward): vertical layout (thumbnail on top, content below) */
+  #work .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row,
+  #projects .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin-left: 0;
+    margin-right: 0;
+    height: 100%;
+    align-items: stretch !important;
+  }
+
+  #work .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > div,
+  #projects .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > div {
+    flex: 0 0 auto;
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+  }
+
+  #work .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > .order-first,
+  #projects .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > .order-first {
+    order: -1 !important;
+    height: 190px;
+    margin-bottom: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #work .project-showcase > .isotope-item:not(:first-child) .view-showcase img,
+  #projects .project-showcase > .isotope-item:not(:first-child) .view-showcase img {
+    max-height: 190px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+
+  #work .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > div:not(.order-first),
+  #projects .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row > div:not(.order-first) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+
+  #work .view-showcase .btn-links,
+  #projects .view-showcase .btn-links {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  /* Publications: full-width stacked list on translucent dark card surface */
+  #publications .pub-list-item.view-citation {
+    background: rgba(12, 12, 18, 0.60);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem !important;
+  }
+
+  /* Button and inline link contrast over background artwork */
   #work .btn-outline-primary,
   #projects .btn-outline-primary,
   #publications .btn-outline-primary {
-    background-color: rgba(12, 12, 16, 0.65);
+    background-color: rgba(12, 12, 18, 0.72);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+
+  #work .btn-outline-primary:hover,
+  #work .btn-outline-primary:focus,
+  #projects .btn-outline-primary:hover,
+  #projects .btn-outline-primary:focus,
+  #publications .btn-outline-primary:hover,
+  #publications .btn-outline-primary:focus {
+    background-color: #d4607a;
+    border-color: #d4607a;
+    color: #ffffff;
   }
 
   #work .article-style a,

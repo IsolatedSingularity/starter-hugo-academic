@@ -35,7 +35,7 @@ sections:
           - Work
 
     design:
-      columns: '2'
+      columns: '1'
       view: showcase
       background:
         image:
@@ -58,7 +58,7 @@ sections:
           - publication
         exclude_featured: false
     design:
-      columns: '2'
+      columns: '1'
       view: citation
       background:
         image:
@@ -83,7 +83,7 @@ sections:
           - Research
 
     design:
-      columns: '2'
+      columns: '1'
       view: showcase
       background:
         image:
