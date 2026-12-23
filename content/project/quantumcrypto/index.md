@@ -2,7 +2,7 @@
 pdf: 
 url_pdf: 
 summary: |+ 
-  As Head of Quantum Software at BTQ Technologies (2023-2026), led a four-person sub-team developing quantum error-correction, post-quantum cryptography, and consensus protocols across QLDPC, Léonne, and QRiNG using topological data analysis and combinatorics.
+  As Head of Quantum Software at BTQ Technologies (2023-2026), led a four-person team developing quantum error-correction, post-quantum cryptography, and consensus protocols across QLDPC, Léonne, and QRiNG using topological data analysis and combinatorics.
 
   **Collaborator:** [Prof. Gavin Brennen](https://researchers.mq.edu.au/en/persons/gavin-brennen)
 url_video: ""

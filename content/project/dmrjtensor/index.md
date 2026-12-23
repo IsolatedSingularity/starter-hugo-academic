@@ -1,11 +1,11 @@
 ---
 title: DMRJtensor.jl & TensorPACK.jl
 summary: |+
-  Open-source contributor to DMRJtensor.jl, a general-purpose tensor-network library in Julia, and TensorPACK.jl, its core dense and symmetry-conserving tensor linear algebra dependency. Focused on high-performance tensor operations, numerical reliability, and scalable many-body simulation workflows.
+  Develop high-performance tensor operations for DMRJtensor.jl, a general-purpose tensor-network library in Julia, and TensorPACK.jl, its core dense and symmetry-conserving tensor linear algebra dependency. Focused on numerical reliability and scalable many-body simulation workflows.
 
 url_video: ""
 url_link: ""
-date: 2026-01-01
+date: 2024-06-01
 external_link: ""
 tags:
   - Work

@@ -27,7 +27,7 @@ sections:
     content:
       title: Work
       text: |
-        <div style="margin-bottom: 2.5rem;"><em>Production quantum software, post-quantum cryptographic systems, and open-source scientific libraries. Includes systems architected and shipped as Head of Quantum Software at <a href="https://www.btq.com/" target="_blank" style="color: #d4607a;">BTQ Technologies</a> (2023-2026), leading a four-person sub-team across error correction, distributed consensus, quantum randomness, and threat analytics, alongside core tensor-network tooling in Julia.</em></div>
+        <div style="margin-bottom: 2.5rem;"><em>Production quantum software, post-quantum cryptographic systems, and open-source scientific libraries. Includes systems architected and shipped as Head of Quantum Software at <a href="https://www.btq.com/" target="_blank" style="color: #d4607a;">BTQ Technologies</a> (2023-2026), leading a four-person team across error correction, distributed consensus, quantum randomness, and threat analytics, alongside core tensor-network tooling in Julia.</em></div>
       filters:
         folders:
           - project
@@ -75,7 +75,7 @@ sections:
     content:
       title: Research
       text: |
-        <div style="margin-bottom: 2.5rem;"><em>Computational physics and quantum information research that underpins my engineering work, spanning quantum many-body thermalization, topological neural networks, holographic entanglement, and signal processing.</em></div>
+        <div style="margin-bottom: 2.5rem;"><em>Computational physics and quantum information research that underpins my engineering work, spanning tensor-network simulation, quantum many-body thermalization, topological neural networks, holographic entanglement, and signal processing.</em></div>
       filters:
         folders:
           - project

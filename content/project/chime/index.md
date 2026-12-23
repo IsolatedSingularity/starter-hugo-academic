@@ -2,7 +2,7 @@
 pdf: 
 url_pdf: 
 summary: |+
-  Analyzed fast radio bursts signals to explore black-white hole tunneling connections. Processed CHIME data to correct for noise and characterize scintillation patterns, improving astrophysical signal interpretation.
+  Analyzed fast radio burst signals to explore black-white hole tunneling connections. Processed CHIME data to correct for noise and characterize scintillation patterns, improving astrophysical signal interpretation.
   
   **Supervisor:** [Prof. Victoria Kaspi](https://www.physics.mcgill.ca/~vkaspi/)
 url_video: ""
