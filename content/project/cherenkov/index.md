@@ -1,8 +1,8 @@
 ---
 pdf: 
-url_pdf: ./cherenkov.pdf
+url_pdf: https://drive.google.com/file/d/1mLM8nlxjs1ergJQDwOHpAa0uOfsAJhnw/view?usp=sharing
 summary: |+
-  Studied γ-rays in supernovae and tidal disruption events using Fermi-LAT data. Cleaned background noise and performed statistical analyses to identify and characterize high-energy sources.
+  Performed NASA Fermi-LAT binned and unbinned likelihood, upper-limit, and extended-source analyses of superluminous supernovae and tidal disruption events to identify and characterize high-energy gamma-ray sources.
 
   **Supervisor:** [Prof. Kenneth Ragan](https://www.physics.mcgill.ca/~ragan/)
 url_video: ""

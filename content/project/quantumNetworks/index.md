@@ -4,7 +4,7 @@ url_pdf:
 summary: |+
   Developed topological quantum neural networks to enhance deep learning generalization and quantum algorithm efficiency. Modeled information flow using topological quantum field theory, enabling scalable quantum computing tasks.
   
-  **Supervisors:** [Prof. Antonino Marcianò](https://phys.fudan.edu.cn/f7/88/c7605a63368/page.htm), [Prof. Emanuele Zappala](https://inspirehep.net/authors/1904007)
+  **Supervisors:** [Prof. Antonino Marcianò](https://phys.fudan.edu.cn/f7/88/c7605a63368/page.htm), [Prof. Emanuele Zappala](https://eazappala.com/)
 url_video: ""
 url_link: ""
 date: 2023-09-01

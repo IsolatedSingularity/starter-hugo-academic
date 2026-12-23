@@ -16,19 +16,14 @@ abyssalAnchor/
 audit-*.md
 Jenova/
 
-.env
-audit-*.md
-Jenova/
 
 open-issues.md
 
-Jenova/
 
 # Kilo Code / Agent Configuration
 .kilo/
 .kilocodeignore
 AGENTS.md
-Jenova/
 
 
 # AI & Problematic Content (Standardized)
@@ -36,7 +31,6 @@ CLAUDE.md
 GEMINI.md
 *.agent.md
 *.instructions.md
-Jenova
 masterContext.md
 .kilocode/
 .kiloignore

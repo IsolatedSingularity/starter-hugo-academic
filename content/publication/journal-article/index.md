@@ -2,7 +2,7 @@
 title: "Conflicts with de Sitter Vacua in Superstring Theory"
 authors:
 - admin
-date: "2022-09-01T00:00:00Z"
+date: "2025-03-31T00:00:00Z"
 doi: "10.26443/msurj.v1i1.337"
 
 # Schedule page publish date (NOT publication's date).
@@ -15,8 +15,9 @@ publishDate: "2025-03-31T00:00:00Z"
 publication_types: ["2"]
 
 # Publication name and optional abbreviated publication name.
-publication: "McGill Science Undergraduate Research Journal"
-publication_short: "MSURJ"
+publication: "*McGill Science Undergraduate Research Journal*, 20(1), pp. 59-64"
+publication_short: "MSURJ, 20(1), pp. 59-64"
+url_pdf: "https://msurjonline.mcgill.ca/article/view/337"
 
 abstract: "Models of our universe lack consistency at different energy scales, so we require a theory with ultraviolet (UV) completion such as string theory. A suitable candidate to model our universe in this framework is de Sitter space, a spacetime which expands and has positive curvature. When describing the expansion of this space, however, one computes the wrong sign for the cosmological constant that would not allow for an expanding universe. This motivates one to consider corrections from a quantum theory to reproduce the correct positive sign for the cosmological constant. The conditions that cause this incorrect sign are known as the *swampland criteria*, and prevent de Sitter space from being realized in a consistent manner at different energy scales. We look at a framework to avoid the swampland restriction in a UV-complete theory by considering de Sitter space resulting from compactifications of type IIB superstring theory. In particular, we demonstrate that the definitions of particles in an expanding UV-incomplete theory leads to inconsistencies in the definition of the de Sitter vacuum states. Furthermore, we review previous attempts to prevent these inconsistencies by constructing coherent states that expand and have the desired de Sitter isometries over supersymmetric Minkowski space. These states add quantum corrections to the metric operator, resulting in the cosmological constant carrying the correct sign. Therefore, the de Sitter space can be used in a UV-complete theory to model our universe."
 
@@ -73,13 +74,14 @@ publication_info:
 - **Issue**: 1 (2025)
 - **Pages**: 59-64
 - **Published**: March 31, 2025
-- **DOI**: [Article Site](https://msurjonline.mcgill.ca/article/view/337)
+- **DOI**: [https://doi.org/10.26443/msurj.v1i1.337](https://doi.org/10.26443/msurj.v1i1.337)
+- **Article / PDF**: [MSURJ Online](https://msurjonline.mcgill.ca/article/view/337)
 - **Author**: Jeffrey Morais
 - **Institution**: Department of Physics, McGill University, Montréal, QC, Canada
 
 ## Citation
 
-Morais, J. (2025). Conflicts with de Sitter Vacua in Superstring Theory. *McGill Science Undergraduate Research Journal*, 20(1), 59–64. https://doi.org/10.26443/msurj.v20i1.337
+J. Morais (2025). Conflicts with de Sitter Vacua in Superstring Theory. *McGill Science Undergraduate Research Journal*, 20(1), pp. 59-64. https://doi.org/10.26443/msurj.v1i1.337
 
 ## License
 

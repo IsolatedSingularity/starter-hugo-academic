@@ -1,9 +1,9 @@
 ---
 pdf: 
-url_pdf: ./cosmo.pdf
+url_pdf: https://drive.google.com/file/d/1ni-rSrHla-Czyp_4kygXsxWQxOIkpt7k/view?usp=sharing
 url_slides: 
 summary: |+
-  Modeled cosmic string signals amidst non-linear noise from early-universe phase transitions. Utilized match-filtering techniques to identify signals and study their formation and evolution using quantum field theory.
+  Performed wavelet and matched-filter analysis on simulated primordial 21-cm LCDM backgrounds to extract signals from U(1) topological defects (cosmic strings) amidst non-linear noise from early-universe phase transitions.
   
   **Supervisor:** [Prof. Robert Brandenberger](https://www.physics.mcgill.ca/~rhb/)
 url_video: ""

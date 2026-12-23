@@ -2,9 +2,9 @@
 pdf: 
 url_pdf: 
 summary: |+ 
-  Developed secure and scalable protocols for quantum and post-quantum cryptography, leveraging advanced techniques like topological data analysis and combinatorics. Focused on enhancing security and efficiency in quantum communication and consensus protocols.
+  As Head of Quantum Software at BTQ Technologies (2023-2026), led a four-person sub-team developing quantum error-correction, post-quantum cryptography, and consensus protocols across QLDPC, Léonne, and QRiNG using topological data analysis and combinatorics.
 
-  **Supervisor:** [Prof. Gavin Brennen](https://researchers.mq.edu.au/en/persons/gavin-brennen)
+  **Collaborator:** [Prof. Gavin Brennen](https://researchers.mq.edu.au/en/persons/gavin-brennen)
 url_video: ""
 url_link: ""
 date: 2023-10-11
@@ -15,17 +15,17 @@ tags:
   - Quantum
   - Research
 links:
-  - name: Leonne
-    url: https://github.com/btq-ag/Leonne
+  - name: QLDPC
+    url: https://github.com/btq-ag/QLDPC
     icon: brands/github
   - name: QRiNG
     url: https://github.com/btq-ag/QRiNG
     icon: brands/github
+  - name: Léonne
+    url: https://github.com/btq-ag/Leonne
+    icon: brands/github
   - name: TQNN
     url: https://github.com/IsolatedSingularity/Topological-Quantum-Neural-Networks
-    icon: brands/github
-  - name: QLDPC
-    url: https://github.com/btq-ag/QLDPC
     icon: brands/github
 image:
   filename: featured.jpg

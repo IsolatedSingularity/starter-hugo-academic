@@ -1,8 +1,8 @@
 ---
 pdf: 
-url_pdf:
+url_pdf: https://drive.google.com/file/d/1pzoWUTqB00feMiW0XPg9S6XNePCDm7uV/view?usp=sharing
 summary: |+
-  Solved quantum trajectories in pilot-wave theory using neural networks and the Crank-Nicolson method. Developed scripts to efficiently compute trajectories for diverse potentials in quantum systems.
+  Numerically solved quantum Hamilton-Jacobi equations and de Broglie-Bohm trajectories using recurrent neural networks and the Crank-Nicolson method across diverse quantum potentials.
 
   **Supervisor:** [Prof. Ivan Ivanov](https://euclid.vaniercollege.qc.ca/~iti/)
 url_video: ""
@@ -16,7 +16,7 @@ tags:
   - Research
 links:
   - name: GitHub
-    url: https://github.com/IsolatedSingularity/Quantum-Trajectories
+    url: https://github.com/IsolatedSingularity/Quantum-Trajectories/tree/main
     icon: brands/github
 image:
   filename: featured.jpg

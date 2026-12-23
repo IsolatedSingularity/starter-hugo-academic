@@ -21,3 +21,18 @@
   }, 500);
 })();
 </script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var links = document.querySelectorAll('a[href$="#contact-email"]');
+  if (!links.length) return;
+  var addr = [106,109,111,114,97,105,115,64,117,118,105,99,46,99,97]
+    .map(function(c) { return String.fromCharCode(c); }).join('');
+  links.forEach(function(el) {
+    el.setAttribute('aria-label', 'Email');
+    el.addEventListener('click', function(e) {
+      e.preventDefault();
+      window.location.href = 'mailto:' + addr;
+    });
+  });
+});
+</script>

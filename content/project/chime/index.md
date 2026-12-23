@@ -16,7 +16,7 @@ tags:
   - Research
 links:
   - name: GitHub
-    url: https://github.com/IsolatedSingularity/FRB-Tunneling
+    url: https://github.com/IsolatedSingularity/FRB-Analysis
     icon: brands/github
 image:
   focal_point: Smart

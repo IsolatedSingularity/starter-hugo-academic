@@ -1,10 +1,10 @@
 ---
 pdf: 
-url_pdf: ./medphys.pdf
+url_pdf: https://drive.google.com/file/d/1E4RucUzYpKcna1yPif869D6Jh0xznbV8/view?usp=sharing
 summary: |+
-  Developed neural network models to optimize radiation therapies for tumors. Simulated helical trajectories to reduce damage to healthy tissues while enhancing targeting precision.
+  Developed neural-network models for radiation dose-volume tensor estimation under helical delivery geometry at the McGill University Health Center, simulating helical trajectories to improve tumor targeting while sparing healthy tissue.
 
-  **Supervisor:** [Prof. Marija Popovic](https://www.linkedin.com/in/marija-popovic-565146123/)
+  **Supervisor:** [Prof. Marija Popovic](https://www.mcgill.ca/medphys/people/faculty-staff/marija-popovic)
 url_video: ""
 url_link: ""
 date: 2021-05-01

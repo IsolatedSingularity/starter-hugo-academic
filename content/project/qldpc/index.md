@@ -1,7 +1,7 @@
 ---
 title: QLDPC
 summary: |+
-  Built an interactive 3D quantum circuit builder in Python at BTQ Technologies to accelerate error correction research, integrating surface code construction, LDPC code visualization, and belief propagation decoding into a single Qiskit-compatible toolkit with guided tutorials.
+  Built an interactive 3D quantum circuit builder in Python while leading BTQ Technologies' quantum software sub-team, integrating surface code construction, Tanner-graph visualization, Qiskit circuit generation, and belief-propagation decoding into a single toolkit with guided tutorials.
 
 url_video: ""
 url_link: ""

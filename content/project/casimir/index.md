@@ -1,10 +1,11 @@
 ---
 pdf: 
-url_pdf: ./casimir.pdf
+url_pdf: https://drive.google.com/file/d/1d_XTnufvneTqw4u4vsrXes8_8dqboloP/view?usp=sharing
+url_slides: https://drive.google.com/file/d/1VYLasB0CmDBeGCXjdReEcT1c4UVMh_QL/view?usp=sharing
 summary: |+
-  Studied photon-recycling propulsion systems, focusing on quantum effects and efficient momentum transfer. Analyzed light interactions and radiation pressure to optimize energy transfer for quantum and aerospace technologies.
+  Studied photon-recycling propulsion systems, analyzing the dynamical Casimir effect and quantum corrections to radiation force in scalar quantum field theory to evaluate momentum and energy transfer efficiency.
   
-  **Supervisor:** [Prof. Andrew Higgins](https://www.mcgill.ca/mecheng/people/staff/andrewhiggins)
+  **Supervisors:** [Prof. Andrew Higgins](https://www.mcgill.ca/mecheng/people/staff/andrewhiggins), [Prof. Simon Caron-Huot](https://www.physics.mcgill.ca/~schuot/)
 url_video: ""
 url_link: ""
 date: 2022-01-01
