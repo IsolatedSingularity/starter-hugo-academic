@@ -1,15 +1,8 @@
 ---
-pdf: 
-url_pdf: https://drive.google.com/file/d/1Va8N7zB0__Hg3J-OrSS4EJe7gF1vOK5y/view?usp=sharing
-summary: |+
-  Characterized resonant electromagnetic modes in nanoscale photonic-crystal ring resonators using MEEP to study topological light confinement and control frequency, intensity, and phase in optical circuits.
-  
-  **Supervisor:** [Prof. Pablo Bianucci](https://www.concordia.ca/faculty/pablo-bianucci.html)
-url_video: ""
-url_link: ""
+title: "Topological Confinement of Light in Circuits"
+summary: "Summer research at Concordia University characterizing resonant electromagnetic modes in nanoscale photonic-crystal ring resonators using MIT Electromagnetic Equation Propagation (MEEP)."
 date: 2018-09-01
 external_link: ""
-title: Topological Confinement of Light in Circuits
 tags:
   - Photonics
   - Topology
@@ -18,5 +11,19 @@ links: []
 image:
   filename: featured.jpg
   focal_point: Smart
+url_pdf: "/project/topoconfinement/confinement.pdf"
 url_code: ""
+url_video: ""
 ---
+
+## Overview
+
+**Undergraduate Research — Concordia University (Summer 2018)**
+**Supervisor:** [Prof. Pablo Bianucci](https://www.concordia.ca/faculty/pablo-bianucci.html)
+
+Studied topological confinement of light in nanoscale photonic-crystal nanobeam microcavities and ring resonators via finite-difference time-domain (FDTD) simulations in **MEEP** (MIT Electromagnetic Equation Propagation).
+
+## Methods
+
+- Simulated electromagnetic field distributions, quality factors ($Q$-factors), and resonant frequency dispersion across geometric defect variations in optical waveguide circuits.
+- **Self-hosted Report:** [Download confinement.pdf](/project/topoconfinement/confinement.pdf)

@@ -1,0 +1,1772 @@
+// =============================================================================
+// Jeffrey Morais Portfolio — Custom Design System (Wowchemy v5 / Hugo Pipes)
+// =============================================================================
+
+:root {
+  --jm-accent: #d4607a;
+  --jm-accent-bright: #eb7c95;
+  --jm-accent-soft: rgba(212, 96, 122, 0.18);
+  --jm-accent-border: rgba(212, 96, 122, 0.48);
+  --jm-glass: rgba(9, 10, 16, 0.74);
+  --jm-glass-strong: rgba(8, 9, 15, 0.88);
+  --jm-glass-hover: rgba(14, 15, 24, 0.84);
+  --jm-border: rgba(255, 255, 255, 0.09);
+  --jm-border-hover: rgba(212, 96, 122, 0.45);
+  --jm-text: rgba(244, 244, 248, 0.94);
+  --jm-text-muted: rgba(204, 208, 222, 0.76);
+  --jm-serif: "Lora", Georgia, serif;
+  --jm-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --jm-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --jm-radius: 12px;
+  --jm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background-color: #000000;
+  scroll-behavior: auto; // Handled cleanly by our momentum/smooth scroll controller
+}
+
+body {
+  background-color: #000000;
+  color: var(--jm-text);
+  font-family: var(--jm-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, .section-heading h1, .section-heading h2 {
+  font-family: var(--jm-serif);
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--jm-accent-bright);
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+a:hover {
+  color: #f6a4b7;
+}
+
+// =============================================================================
+// Navbar, Scroll Hairline & Utility Controls
+// =============================================================================
+
+#navbar-main {
+  background: rgba(10, 11, 16, 0.82) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.25s ease;
+
+  .navbar-nav .nav-link {
+    font-family: var(--jm-serif);
+    font-size: 0.94rem;
+    letter-spacing: 0.01em;
+    color: rgba(242, 243, 248, 0.86) !important;
+    padding-left: 0.72rem;
+    padding-right: 0.72rem;
+    position: relative;
+
+    &:hover,
+    &.active,
+    &.jm-nav-active {
+      color: var(--jm-accent-bright) !important;
+    }
+  }
+
+  .dropdown-menu {
+    background: rgba(10, 11, 18, 0.95) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.4rem;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+
+    .dropdown-item {
+      color: rgba(240, 242, 248, 0.9) !important;
+      font-family: var(--jm-sans);
+      font-size: 0.88rem;
+      border-radius: 6px;
+      padding: 0.5rem 0.85rem;
+
+      &:hover, &:focus {
+        background: var(--jm-accent-soft) !important;
+        color: #ffffff !important;
+      }
+    }
+  }
+}
+
+.jm-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 1055;
+  pointer-events: none;
+  background: linear-gradient(90deg, #9d3f57, var(--jm-accent), #f3a6b8);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  box-shadow: 0 0 10px rgba(212, 96, 122, 0.65);
+}
+
+.jm-nav-util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(235, 237, 245, 0.84) !important;
+  border-radius: 999px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 0.58rem;
+  font-size: 0.78rem;
+  font-family: var(--jm-mono);
+  cursor: pointer;
+  margin-left: 0.45rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:hover, &:focus {
+    border-color: var(--jm-accent-border);
+    background: var(--jm-accent-soft);
+    color: #ffffff !important;
+    outline: none;
+  }
+
+  &.is-active {
+    border-color: var(--jm-accent-border);
+    color: var(--jm-accent-bright) !important;
+  }
+
+  &.is-muted {
+    opacity: 0.55;
+  }
+
+  .jm-util-label {
+    display: none;
+    @media (min-width: 1200px) {
+      display: inline;
+    }
+  }
+}
+
+@media (max-width: 991.98px) {
+  #navbar-main .navbar-collapse {
+    background: rgba(9, 10, 16, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-top: 0.65rem;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78);
+
+    .nav-link {
+      padding: 0.65rem 0.5rem;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+  }
+}
+
+// =============================================================================
+// Section Spacing, Obsidian Vignettes & Artwork Inspection Mode
+// =============================================================================
+
+.home-section {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5.5rem !important;
+  padding-bottom: 4.25rem !important;
+
+  > .container {
+    position: relative;
+    z-index: 2;
+    transition: opacity 0.45s var(--jm-ease), transform 0.45s var(--jm-ease);
+  }
+}
+
+#about,
+#work,
+#publications,
+#projects {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 110px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  &::before {
+    top: 0;
+    background: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  &::after {
+    bottom: 0;
+    background: linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+  }
+}
+
+#about {
+  padding-top: 4.5rem !important;
+  &::before {
+    height: 60px;
+  }
+}
+
+#talks,
+#fellowships,
+#notes {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#colophon {
+  padding-top: 3rem !important;
+  padding-bottom: 2.5rem !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+// Inspect Artwork Mode — dims content panels to showcase full paintings
+body.jm-inspect-art {
+  #about > .container,
+  #work > .container,
+  #publications > .container,
+  #projects > .container {
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .home-section-bg {
+    filter: brightness(0.95) !important;
+    transition: filter 0.45s var(--jm-ease);
+  }
+}
+
+.jm-art-banner {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 1060;
+  background: rgba(10, 11, 18, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--jm-accent-border);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--jm-mono);
+  font-size: 0.76rem;
+  color: var(--jm-text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s var(--jm-ease);
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  button {
+    background: var(--jm-accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.22rem 0.65rem;
+    font-family: var(--jm-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+}
+
+// =============================================================================
+// Shared Typography, Eyebrows & Frosted Glass Surfaces
+// =============================================================================
+
+.section-heading {
+  margin-bottom: 1.25rem !important;
+
+  h1, h2 {
+    font-weight: 700;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.jm-section-intro {
+  max-width: 78ch;
+  margin-bottom: 2rem;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(232, 234, 244, 0.88);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+
+  em {
+    font-family: var(--jm-serif);
+    font-style: italic;
+  }
+
+  a {
+    color: var(--jm-accent-bright);
+    text-decoration: underline;
+    text-decoration-color: rgba(212, 96, 122, 0.45);
+    text-underline-offset: 3px;
+  }
+}
+
+.jm-eyebrow {
+  display: inline-block;
+  font-family: var(--jm-mono);
+  font-size: 0.71rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f09bb0;
+  margin-bottom: 0.45rem;
+}
+
+.jm-glass-panel,
+.jm-glass-card {
+  position: relative;
+  background: var(--jm-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--jm-border);
+  border-radius: var(--jm-radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: transform 0.28s var(--jm-ease), border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.jm-glass-card {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(212, 96, 122, 0.14),
+      transparent 65%
+    );
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover {
+    border-color: var(--jm-border-hover);
+    background: var(--jm-glass-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+// =============================================================================
+// #about — Biography & Ambient Canvas (Avatar Framing Kept Untouched!)
+// =============================================================================
+
+#jm-ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+#about {
+  #profile {
+    background: var(--jm-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--jm-border);
+    border-radius: var(--jm-radius);
+    padding: 1.75rem 1.25rem;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+
+    .portrait-title h2 {
+      font-family: var(--jm-serif);
+      margin-top: 1rem;
+    }
+
+    .portrait-title h3 {
+      font-family: var(--jm-sans);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--jm-text-muted);
+    }
+
+    ul.network-icon {
+      margin-top: 1.15rem;
+      gap: 0.15rem;
+
+      li a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        transition: transform 0.2s var(--jm-ease), background-color 0.2s ease, color 0.2s ease;
+
+        &:hover {
+          transform: translateY(-2px);
+          background: var(--jm-accent-soft);
+          color: #ffffff;
+        }
+      }
+    }
+  }
+
+  .col-lg-8 {
+    background: var(--jm-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--jm-border);
+    border-radius: var(--jm-radius);
+    padding: 2rem 2.25rem;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+
+    @media (max-width: 991.98px) {
+      margin-top: 1.5rem;
+      padding: 1.5rem 1.35rem;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+      margin-bottom: 1.1rem;
+    }
+
+    .article-style p {
+      font-size: 0.97rem;
+      line-height: 1.72;
+      color: var(--jm-text);
+    }
+
+    h3 {
+      font-family: var(--jm-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #f09bb0;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    ul.ul-interests li,
+    ul.ul-edu li .course {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    ul.ul-edu li .institution {
+      font-size: 0.82rem;
+      color: var(--jm-text-muted);
+    }
+  }
+}
+
+.jm-cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.jm-pill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  font-family: var(--jm-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  color: #f5f5f8 !important;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.2s var(--jm-ease), background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: var(--jm-accent-soft);
+    border-color: var(--jm-accent-border);
+    color: #ffffff !important;
+  }
+
+  &--primary {
+    background: var(--jm-accent);
+    border-color: var(--jm-accent);
+    color: #ffffff !important;
+
+    &:hover {
+      background: var(--jm-accent-bright);
+      border-color: var(--jm-accent-bright);
+    }
+  }
+
+  &--subtle {
+    border-style: dashed;
+    border-color: rgba(212, 96, 122, 0.4);
+    color: #f2b0c0 !important;
+  }
+}
+
+.jm-skill-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.jm-chip {
+  font-family: var(--jm-mono);
+  font-size: 0.74rem;
+  color: #f2b3c2;
+  background: rgba(212, 96, 122, 0.15);
+  border: 1px solid rgba(212, 96, 122, 0.42);
+  padding: 0.26rem 0.68rem;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+
+// =============================================================================
+// #work — 2-Column CSS Grid + Featured #1 (DMRJtensor.jl)
+// =============================================================================
+
+#work .project-showcase {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-top: 1.25rem;
+  height: auto !important;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > .isotope-item:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+#work .project-showcase > .isotope-item {
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+}
+
+#work .view-showcase {
+  position: relative;
+  background: var(--jm-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--jm-border);
+  border-radius: var(--jm-radius);
+  padding: 1.5rem;
+  margin-bottom: 0 !important;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: transform 0.28s var(--jm-ease), border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(212, 96, 122, 0.14),
+      transparent 65%
+    );
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover {
+    border-color: var(--jm-border-hover);
+    background: var(--jm-glass-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+
+    &::before {
+      opacity: 1;
+    }
+
+    img {
+      transform: scale(1.025);
+    }
+  }
+
+  .article-title {
+    font-family: var(--jm-serif);
+    font-size: 1.32rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+
+    a {
+      color: #ffffff;
+      &:hover {
+        color: var(--jm-accent-bright);
+      }
+    }
+  }
+
+  .article-style {
+    font-size: 0.92rem;
+    line-height: 1.62;
+    color: var(--jm-text-muted);
+
+    p {
+      margin-bottom: 0.5rem;
+    }
+  }
+
+  .btn-links {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+}
+
+// Featured #1 horizontal layout (balanced 38% image well / 62% text on desktop)
+#work .project-showcase > .isotope-item:first-child .view-showcase > .row {
+  margin: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(240px, 38%) 1fr;
+  }
+
+  > div {
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+  }
+
+  > .order-first {
+    order: -1 !important;
+    background: rgba(0, 0, 0, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    padding: 1.25rem;
+    min-height: 195px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  img {
+    max-height: 220px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+    transition: transform 0.35s var(--jm-ease);
+  }
+}
+
+// Paired cards (#2 onward): uniform vertical stack with dark framed image well
+#work .project-showcase > .isotope-item:not(:first-child) .view-showcase > .row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  margin: 0;
+  height: 100%;
+  align-items: stretch !important;
+
+  > div {
+    flex: 0 0 auto;
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+  }
+
+  > .order-first {
+    order: -1 !important;
+    height: 195px;
+    margin-bottom: 1.15rem;
+    background: rgba(0, 0, 0, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  img {
+    max-height: 175px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 5px;
+    transition: transform 0.35s var(--jm-ease);
+  }
+
+  > div:not(.order-first) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+  }
+}
+
+// =============================================================================
+// #publications — Frosted Citation Cards & Clean Cite Modal
+// =============================================================================
+
+#publications .pub-list-item.view-citation {
+  background: var(--jm-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--jm-border);
+  border-radius: var(--jm-radius);
+  padding: 1.45rem 1.65rem;
+  margin-bottom: 1.1rem !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  transition: border-color 0.25s ease, transform 0.25s var(--jm-ease);
+
+  &:hover {
+    border-color: var(--jm-border-hover);
+    transform: translateY(-2px);
+  }
+
+  a {
+    color: var(--jm-accent-bright);
+  }
+
+  p {
+    margin-top: 0.65rem;
+    margin-bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+}
+
+// Fix horizontal overflow in Wowchemy BibTeX modal
+#modal .modal-content {
+  background: rgba(11, 12, 18, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  color: var(--jm-text);
+
+  pre {
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 1rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: hidden;
+    font-family: var(--jm-mono);
+    font-size: 0.82rem;
+    color: #e6e8f0;
+  }
+}
+
+// =============================================================================
+// #talks — Conference & Workshop Presentations
+// =============================================================================
+
+.jm-talks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.jm-talk-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  padding: 1.4rem 1.6rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 170px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+.jm-talk-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.15rem;
+}
+
+.jm-mono-badge {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--jm-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background: rgba(212, 96, 122, 0.24);
+  border: 1px solid rgba(212, 96, 122, 0.52);
+  border-radius: 6px;
+  padding: 0.22rem 0.58rem;
+}
+
+.jm-talk-venue {
+  font-family: var(--jm-sans);
+  font-size: 0.84rem;
+  color: var(--jm-text-muted);
+}
+
+.jm-talk-body {
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0.15rem 0 0.5rem;
+    line-height: 1.35;
+
+    a {
+      color: #ffffff;
+      &:hover {
+        color: var(--jm-accent-bright);
+      }
+    }
+  }
+
+  p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--jm-text-muted);
+    margin-bottom: 0.85rem;
+  }
+}
+
+// =============================================================================
+// #projects — Research Filter Tabs + Flagship (2x2) + Compact Archive (4x2)
+// =============================================================================
+
+.jm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.85rem;
+}
+
+.jm-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.92rem;
+  border-radius: 999px;
+  background: rgba(10, 11, 18, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(235, 237, 245, 0.86);
+  font-family: var(--jm-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  min-height: 38px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--jm-ease);
+
+  &:hover {
+    border-color: var(--jm-accent-border);
+    color: #ffffff;
+  }
+
+  &.is-active {
+    background: var(--jm-accent);
+    border-color: var(--jm-accent);
+    color: #ffffff;
+    box-shadow: 0 4px 18px rgba(212, 96, 122, 0.35);
+
+    .jm-filter-count {
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+    }
+  }
+}
+
+.jm-filter-count {
+  font-size: 0.68rem;
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  padding: 0.08rem 0.42rem;
+  color: var(--jm-text-muted);
+}
+
+.jm-tier-header {
+  margin-bottom: 1rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  &--archive {
+    margin-top: 2.5rem;
+  }
+}
+
+.jm-research-featured {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jm-research-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem;
+  overflow: hidden;
+
+  .jm-research-thumb {
+    height: 205px;
+    background: rgba(0, 0, 0, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
+    margin-bottom: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem;
+    overflow: hidden;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    img {
+      max-height: 185px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 5px;
+      transition: transform 0.35s var(--jm-ease);
+    }
+  }
+
+  &:hover .jm-research-thumb img {
+    transform: scale(1.03);
+  }
+
+  .jm-research-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+
+    h3 {
+      font-size: 1.24rem;
+      font-weight: 700;
+      margin: 0.1rem 0 0.55rem;
+      line-height: 1.32;
+
+      a {
+        color: #ffffff;
+        &:hover {
+          color: var(--jm-accent-bright);
+        }
+      }
+    }
+
+    p {
+      font-size: 0.91rem;
+      line-height: 1.62;
+      color: var(--jm-text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .jm-advisor-line {
+      font-size: 0.85rem;
+      color: rgba(226, 228, 238, 0.88);
+      margin-bottom: 0.85rem;
+    }
+  }
+
+  .jm-card-actions {
+    margin-top: auto;
+  }
+}
+
+.jm-research-archive {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jm-archive-card {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+  align-items: start;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 68px 1fr;
+    gap: 0.8rem;
+    padding: 1rem;
+  }
+
+  .jm-archive-thumb {
+    width: 84px;
+    height: 84px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    @media (max-width: 480px) {
+      width: 68px;
+      height: 68px;
+    }
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 4px;
+      transition: transform 0.3s var(--jm-ease);
+    }
+  }
+
+  &:hover .jm-archive-thumb img {
+    transform: scale(1.05);
+  }
+
+  .jm-archive-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    h4 {
+      font-size: 1.03rem;
+      font-weight: 700;
+      margin: 0.08rem 0 0.38rem;
+      line-height: 1.3;
+
+      a {
+        color: #ffffff;
+        &:hover {
+          color: var(--jm-accent-bright);
+        }
+      }
+    }
+
+    p {
+      font-size: 0.84rem;
+      line-height: 1.54;
+      color: var(--jm-text-muted);
+      margin-bottom: 0.65rem;
+    }
+  }
+}
+
+.jm-is-hidden {
+  display: none !important;
+}
+
+// =============================================================================
+// #fellowships — Academic Awards Ledger
+// =============================================================================
+
+.jm-ledger {
+  padding: 0.4rem 1.5rem;
+
+  @media (max-width: 575.98px) {
+    padding: 0.35rem 1.05rem;
+  }
+}
+
+.jm-ledger-row {
+  display: grid;
+  grid-template-columns: 95px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 0.75rem;
+
+    .jm-ledger-year {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.jm-ledger-year {
+  font-family: var(--jm-mono);
+  font-size: 0.78rem;
+  color: #f09bb0;
+  letter-spacing: 0.04em;
+}
+
+.jm-ledger-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+
+  strong {
+    font-family: var(--jm-serif);
+    font-size: 0.99rem;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.84rem;
+    color: var(--jm-text-muted);
+  }
+}
+
+.jm-ledger-tag {
+  font-family: var(--jm-mono);
+  font-size: 0.76rem;
+  color: #f3bcc9;
+  background: rgba(212, 96, 122, 0.14);
+  border: 1px solid rgba(212, 96, 122, 0.38);
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+// =============================================================================
+// #notes — Seminars & Reading Notes Grid
+// =============================================================================
+
+.jm-notes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jm-note-card {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+
+  &--wide {
+    @media (min-width: 768px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  h4 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0.1rem 0 0.5rem;
+  }
+
+  p {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--jm-text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .jm-card-actions {
+    margin-top: auto;
+  }
+}
+
+// =============================================================================
+// Buttons & Action Rows
+// =============================================================================
+
+.jm-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  align-items: center;
+}
+
+.btn-outline-primary {
+  color: #f4a4b7 !important;
+  border-color: rgba(212, 96, 122, 0.55) !important;
+  background-color: rgba(10, 11, 18, 0.74) !important;
+  font-family: var(--jm-mono);
+  font-size: 0.75rem !important;
+  letter-spacing: 0.01em;
+  border-radius: 7px !important;
+  padding: 0.34rem 0.72rem !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s var(--jm-ease);
+
+  &:hover, &:focus {
+    background-color: var(--jm-accent) !important;
+    border-color: var(--jm-accent) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+  }
+}
+
+.btn-xs {
+  padding: 0.26rem 0.58rem !important;
+  font-size: 0.71rem !important;
+}
+
+// =============================================================================
+// #colophon — Friends, Ichor Bridge, Artwork Credits & Interactive Crest
+// =============================================================================
+
+.jm-colophon {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.jm-ichor-bridge {
+  display: inline-block;
+  padding: 0.85rem 1.35rem;
+  border-radius: 12px;
+  background: rgba(212, 96, 122, 0.08);
+  border: 1px dashed rgba(212, 96, 122, 0.38);
+  margin-bottom: 1.75rem;
+
+  p {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    color: var(--jm-text-muted);
+
+    a {
+      color: var(--jm-accent-bright);
+      font-family: var(--jm-mono);
+      font-size: 0.85rem;
+    }
+  }
+}
+
+.jm-friends-line {
+  font-size: 0.86rem;
+  color: #9397a8;
+  margin-bottom: 0.9rem;
+  line-height: 1.8;
+
+  a {
+    color: var(--jm-accent-bright);
+    font-family: var(--jm-mono);
+    font-size: 0.81rem;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.jm-art-credits {
+  font-size: 0.84rem;
+  color: #888c9c;
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+
+  a {
+    color: var(--jm-accent-bright);
+  }
+}
+
+.jm-crest-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.jm-crest-btn {
+  background: transparent;
+  border: none;
+  padding: 0.5rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.35s var(--jm-ease), filter 0.35s ease;
+
+  img {
+    display: block;
+    width: 84px;
+    height: auto;
+    opacity: 0.78;
+    transition: opacity 0.3s ease, filter 0.3s ease;
+  }
+
+  &:hover, &:focus {
+    transform: translateY(-2px) scale(1.04);
+    outline: none;
+
+    img {
+      opacity: 1;
+      filter: drop-shadow(0 0 14px rgba(212, 96, 122, 0.55));
+    }
+  }
+}
+
+// =============================================================================
+// Desktop Side Section Rail
+// =============================================================================
+
+.jm-section-rail {
+  position: fixed;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1020;
+  display: none;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.45rem;
+  background: rgba(9, 10, 16, 0.64);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+
+  @media (min-width: 1360px) {
+    display: flex;
+  }
+
+  a {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.24);
+    display: block;
+    transition: transform 0.22s var(--jm-ease), background-color 0.22s ease, box-shadow 0.22s ease;
+
+    &::before {
+      content: attr(data-label);
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      font-family: var(--jm-mono);
+      font-size: 0.69rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: rgba(10, 11, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 0.2rem 0.52rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--jm-ease);
+    }
+
+    &:hover::before {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    &:hover, &.is-active {
+      background: var(--jm-accent);
+      transform: scale(1.25);
+      box-shadow: 0 0 10px rgba(212, 96, 122, 0.75);
+    }
+  }
+}
+
+// =============================================================================
+// Quick-View Slide-Over Dossier Drawer
+// =============================================================================
+
+.jm-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1070;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+
+  &.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.jm-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 500px;
+  max-width: 100vw;
+  z-index: 1075;
+  background: rgba(10, 11, 18, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-left: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: -24px 0 64px rgba(0, 0, 0, 0.75);
+  transform: translateX(102%);
+  transition: transform 0.36s var(--jm-ease);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &.is-open {
+    transform: translateX(0);
+  }
+
+  @media (max-width: 640px) {
+    top: auto;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 86vh;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px 18px 0 0;
+    transform: translateY(102%);
+
+    &.is-open {
+      transform: translateY(0);
+    }
+  }
+}
+
+.jm-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.5rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0.1rem 0 0;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+}
+
+.jm-drawer-close {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--jm-accent);
+    border-color: var(--jm-accent);
+  }
+}
+
+.jm-drawer-body {
+  padding: 1.25rem 1.5rem 1.75rem;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  -webkit-overflow-scrolling: touch;
+
+  .jm-drawer-figure {
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+      max-height: 250px;
+      max-width: 100%;
+      object-fit: contain;
+      border-radius: 5px;
+    }
+  }
+
+  .jm-drawer-advisor {
+    font-size: 0.86rem;
+    color: #f0b2c1;
+    margin-bottom: 0.85rem;
+  }
+
+  .jm-drawer-summary {
+    font-size: 0.94rem;
+    line-height: 1.68;
+    color: var(--jm-text);
+    margin-bottom: 1.15rem;
+  }
+
+  .jm-drawer-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .jm-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+}
+
+// =============================================================================
+// Email Popover & Toast Notification
+// =============================================================================
+
+.jm-email-popover {
+  position: fixed;
+  z-index: 1080;
+  background: rgba(11, 12, 18, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--jm-accent-border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+  min-width: 245px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--jm-ease);
+
+  &.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .jm-email-addr {
+    font-family: var(--jm-mono);
+    font-size: 0.84rem;
+    color: #ffffff;
+    margin-bottom: 0.65rem;
+    display: block;
+  }
+
+  .jm-email-btns {
+    display: flex;
+    gap: 0.45rem;
+  }
+}
+
+.jm-toast {
+  position: fixed;
+  bottom: 1.35rem;
+  right: 1.35rem;
+  z-index: 1090;
+  width: 360px;
+  max-width: calc(100vw - 2rem);
+  background: rgba(12, 13, 20, 0.95);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--jm-accent-border);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  font-family: var(--jm-mono);
+  font-size: 0.78rem;
+  color: #f6f7fb;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s var(--jm-ease);
+
+  &.is-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// =============================================================================
+// Detail Pages (/project/*, /publication/*, /talk/*) & 404 Page
+// =============================================================================
+
+.article-container {
+  .article-header img,
+  .featured-image {
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 0.5rem;
+    max-height: 460px;
+    object-fit: contain;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .article-style {
+    h2 {
+      font-family: var(--jm-serif);
+      font-size: 1.4rem;
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    p, li {
+      line-height: 1.72;
+      color: var(--jm-text);
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      padding: 0.75rem 0;
+    }
+  }
+}
+
+.jm-404-wrap {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+}
+
+.jm-404-card {
+  padding: 2.5rem 2rem;
+}
+
+.jm-404-code {
+  font-size: clamp(4.5rem, 14vw, 7.5rem);
+  font-weight: 700;
+  color: var(--jm-accent);
+  line-height: 1;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.jm-404-title {
+  font-size: clamp(1.35rem, 4vw, 1.95rem);
+  margin-bottom: 1rem;
+}
+
+.jm-404-desc {
+  font-size: 1rem;
+  color: var(--jm-text-muted);
+  margin-bottom: 1.75rem;
+}
+
+.jm-404-ket-wrap {
+  margin-bottom: 1.75rem;
+}
+
+.jm-404-ket {
+  display: inline-block;
+  text-align: left;
+  color: #f3a4b8;
+  font-family: var(--jm-mono);
+  font-size: 0.88rem;
+  background: rgba(212, 96, 122, 0.08);
+  padding: 1.25rem 1.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 96, 122, 0.28);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.jm-btn-accent {
+  background: var(--jm-accent) !important;
+  border-color: var(--jm-accent) !important;
+  color: #ffffff !important;
+  font-family: var(--jm-mono);
+  font-size: 0.86rem !important;
+  border-radius: 999px !important;
+  padding: 0.65rem 1.4rem !important;
+}
+
+// =============================================================================
+// Scroll Reveal Animation (Only Active When JS Enabled & Motion Allowed)
+// =============================================================================
+
+html.jm-js .jm-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s var(--jm-ease), transform 0.55s var(--jm-ease);
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.jm-js .jm-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .jm-glass-card:hover,
+  #work .view-showcase:hover,
+  #publications .pub-list-item.view-citation:hover {
+    transform: none !important;
+  }
+
+  #jm-ambient-canvas {
+    display: none !important;
+  }
+}

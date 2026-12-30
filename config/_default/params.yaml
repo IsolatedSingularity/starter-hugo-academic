@@ -9,7 +9,7 @@ appearance:
   # theme_day: minimal
   theme_night: jeffrey-purple
   font: jeff
-  font_size: S
+  font_size: M
 
 # SEO
 
@@ -64,7 +64,7 @@ features:
     theme_light: github-light
     theme_dark: dracula
   math:
-    enable: false
+    enable: true
   privacy_pack:
     enable: false
   repository:
@@ -110,5 +110,4 @@ extensions:
 # Security
 
 security:
-  # Allow frame for embedding speaker notes in slides
-  allow_frame: true
+  allow_frame: false

@@ -1,0 +1,1144 @@
+<script>
+(function () {
+  'use strict';
+
+  var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+  // ===========================================================================
+  // 1. Velvet UI — Signature Web Audio Synthesizer + Mobile Haptics
+  //    Reference DSP parameters matching velvet-ui-eight.vercel.app "Signature"
+  // ===========================================================================
+  var VelvetAudio = (function () {
+    var MUTE_KEY = 'jm_velvet_muted';
+    var muted = false;
+    try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+
+    var ctx = null;
+    var masterGain = null;
+    var compressor = null;
+    var reverbNode = null;
+    var noiseBuffer = null;
+
+    var PRESET = {
+      baseHz: 118,
+      attackMs: 1,
+      decayMs: 46,
+      bodyDropPct: 9,
+      bodyLp: 540,
+      transient: { amt: 0.16, hz: 420, ms: 12 },
+      sub: 0.23,
+      pitchVarPct: 2,
+      volJitterPct: 5,
+      reverbWet: 0.18,
+      layerSpreadMs: 3
+    };
+
+    var ROLES = {
+      'toggle.on': {
+        hits: [{ pitch: 1.14, gain: 0.48, glide: 1.025 }],
+        decay: 0.30, transient: 0.48, sub: 0.22, reverb: 0.25, vib: 6
+      },
+      'toggle.off': {
+        hits: [{ pitch: 0.87, gain: 0.46, glide: 0.975 }],
+        decay: 0.32, transient: 0.42, sub: 0.24, reverb: 0.22, vib: 5
+      },
+      'toast.in': {
+        hits: [
+          { dt: 0.012, pitch: 1.2, gain: 0.36, glide: 0.99 },
+          { dt: 0.082, pitch: 0.94, gain: 0.24, glide: 0.90 }
+        ],
+        tone: { dt: 0.044, pitch: 3.1, gain: 0.055, decay: 1.25, glide: 1.06, jitter: 0.45 },
+        decay: 1.36, transient: 0.09, sub: 0.10, reverb: 1.55, vib: 6
+      },
+      'ui.confirm': {
+        hits: [
+          { pitch: 1.04, gain: 0.56, glide: 1.03 },
+          { dt: 0.104, pitch: 1.68, gain: 0.50, glide: 1.10 }
+        ],
+        tone: { dt: 0.106, pitch: 4.9, gain: 0.085, decay: 1.30, glide: 1.04, jitter: 0.08 },
+        decay: 1.72, transient: 0.42, sub: 0.28, reverb: 0.92, vib: [6, 28, 8]
+      },
+      'state.error': {
+        hits: [
+          { pitch: 0.64, gain: 0.54, glide: 0.84 },
+          { dt: 0.066, pitch: 0.47, gain: 0.38, glide: 0.78 }
+        ],
+        decay: 0.76, transient: 0.18, sub: 0.52, reverb: 0.14, vib: [10, 24, 10]
+      },
+      'drawer.open': {
+        hits: [{ dt: 0.01, pitch: 0.98, gain: 0.32, glide: 1.16 }],
+        tone: { dt: 0.035, pitch: 2.65, gain: 0.04, decay: 0.80, glide: 1.18, jitter: 0.55 },
+        decay: 1.05, transient: 0.12, sub: 0.08, reverb: 0.75, vib: 7
+      },
+      'drawer.close': {
+        hits: [{ pitch: 0.96, gain: 0.28, glide: 0.82 }],
+        tone: { dt: 0.02, pitch: 2.35, gain: 0.028, decay: 0.45, glide: 0.88, jitter: 0.55 },
+        decay: 0.62, transient: 0.16, sub: 0.08, reverb: 0.35, vib: 5
+      },
+      'action.send': {
+        hits: [{ pitch: 1.12, gain: 0.50, glide: 1.28 }],
+        tone: { dt: 0.018, pitch: 3.45, gain: 0.07, decay: 0.52, glide: 1.16, jitter: 0.65 },
+        decay: 0.72, transient: 0.36, sub: 0.12, reverb: 0.55, vib: 8
+      },
+      'ui.progress': {
+        hits: [{ pitch: 0.92, gain: 0.16, glide: 1.03 }],
+        tone: { dt: 0.02, pitch: 2.25, gain: 0.025, decay: 0.45, glide: 1.02, jitter: 0.80 },
+        decay: 0.38, transient: 0.16, sub: 0.10, reverb: 0.30, vib: 4
+      }
+    };
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function ensureContext() {
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (e) {}
+        }
+        return ctx;
+      }
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try {
+        ctx = new AudioCtx();
+        compressor = ctx.createDynamicsCompressor();
+        compressor.connect(ctx.destination);
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.85;
+        masterGain.connect(compressor);
+
+        // Shared 0.1s stereo cubic-decay convolver reverb -> 2200 Hz LP -> compressor
+        var irLen = Math.max(1, Math.floor(ctx.sampleRate * 0.1));
+        var irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
+        for (var ch = 0; ch < 2; ch++) {
+          var data = irBuf.getChannelData(ch);
+          for (var i = 0; i < irLen; i++) {
+            var env = Math.pow(1 - i / irLen, 3);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+        }
+        reverbNode = ctx.createConvolver();
+        reverbNode.buffer = irBuf;
+        var revLp = ctx.createBiquadFilter();
+        revLp.type = 'lowpass';
+        revLp.frequency.value = 2200;
+        var revGain = ctx.createGain();
+        revGain.gain.value = 1;
+        reverbNode.connect(revLp);
+        revLp.connect(revGain);
+        revGain.connect(compressor);
+
+        // Shared 0.2s mono white-noise buffer
+        var nLen = Math.max(1, Math.floor(ctx.sampleRate * 0.2));
+        noiseBuffer = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        var nd = noiseBuffer.getChannelData(0);
+        for (var j = 0; j < nLen; j++) {
+          nd[j] = Math.random() * 2 - 1;
+        }
+      } catch (e) {
+        ctx = null;
+      }
+      return ctx;
+    }
+
+    function play(roleName, force) {
+      var role = ROLES[roleName] || ROLES['toggle.on'];
+      if (isTouchDevice && navigator.vibrate && !muted && role.vib) {
+        try { navigator.vibrate(role.vib); } catch (e) {}
+      }
+      if (muted && !force) return;
+      var ac = ensureContext();
+      if (!ac) return;
+      if (ac.state === 'suspended') {
+        ac.resume().catch(function () {});
+      }
+
+      var now = ac.currentTime;
+      var decaySec = (PRESET.decayMs / 1000) * (role.decay || 1);
+      var releaseTail = clamp(0.22 * decaySec, 0.006, 0.018);
+      var attackGlide = Math.max(0.001, PRESET.attackMs / 1000);
+      var attackGain = Math.max(attackGlide, 0.003);
+      var wetAmt = Math.min(0.6, PRESET.reverbWet * (role.reverb || 1));
+
+      var bus = ac.createGain();
+      bus.gain.value = 1;
+      bus.connect(masterGain);
+      if (reverbNode && wetAmt > 0.01) {
+        var wetGain = ac.createGain();
+        wetGain.gain.value = wetAmt;
+        bus.connect(wetGain);
+        wetGain.connect(reverbNode);
+      }
+
+      var sharedPitchJitter = rand(-PRESET.pitchVarPct / 100, PRESET.pitchVarPct / 100);
+
+      for (var i = 0; i < role.hits.length; i++) {
+        var hit = role.hits[i];
+        var t0 = now + 0.002 + (hit.dt || 0);
+        var pJitter = rand(-PRESET.pitchVarPct / 100, PRESET.pitchVarPct / 100);
+        var freq = PRESET.baseHz * (hit.pitch || 1) * (1 + pJitter);
+        var amp = 0.8 * (hit.gain || 1) * (1 + rand(-PRESET.volJitterPct / 100, PRESET.volJitterPct / 100));
+        var spread = Math.max(0, (PRESET.layerSpreadMs + rand(-1, 1)) / 1000);
+
+        // Transient layer
+        var effTrans = PRESET.transient.amt * (role.transient !== undefined ? role.transient : 1);
+        if (noiseBuffer && effTrans > 0.02) {
+          var nSrc = ac.createBufferSource();
+          nSrc.buffer = noiseBuffer;
+          var nLp = ac.createBiquadFilter();
+          nLp.type = 'lowpass';
+          nLp.frequency.value = PRESET.transient.hz;
+          nLp.Q.value = 0.5;
+          var nGain = ac.createGain();
+          nGain.gain.setValueAtTime(0.0001, t0);
+          nGain.gain.linearRampToValueAtTime(Math.max(0.0002, effTrans * amp * 0.6), t0 + 0.0015);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.0015 + PRESET.transient.ms / 1000);
+          nSrc.connect(nLp);
+          nLp.connect(nGain);
+          nGain.connect(bus);
+          nSrc.start(t0);
+          nSrc.stop(t0 + 0.025);
+        }
+
+        // Body layer
+        var tBody = t0 + spread;
+        var bOsc = ac.createOscillator();
+        bOsc.type = 'sine';
+        bOsc.frequency.setValueAtTime(freq, tBody);
+        var targetFreq = hit.glide ? freq * hit.glide : Math.max(40, freq * (1 - PRESET.bodyDropPct / 100));
+        bOsc.frequency.exponentialRampToValueAtTime(Math.max(30, targetFreq), tBody + attackGlide + 0.7 * decaySec);
+        var bLp = ac.createBiquadFilter();
+        bLp.type = 'lowpass';
+        bLp.frequency.value = PRESET.bodyLp;
+        bLp.Q.value = 0.5;
+        var bGain = ac.createGain();
+        bGain.gain.setValueAtTime(0.00001, tBody);
+        bGain.gain.linearRampToValueAtTime(Math.max(0.001, amp), tBody + attackGain);
+        bGain.gain.exponentialRampToValueAtTime(0.0008, tBody + attackGain + decaySec);
+        bGain.gain.linearRampToValueAtTime(0.0001, tBody + attackGain + decaySec + releaseTail);
+        bOsc.connect(bLp);
+        bLp.connect(bGain);
+        bGain.connect(bus);
+        bOsc.start(tBody);
+        bOsc.stop(tBody + attackGain + decaySec + releaseTail + 0.015);
+
+        // Sub layer
+        var effSub = PRESET.sub * (role.sub !== undefined ? role.sub : 1);
+        if (effSub > 0.01) {
+          var tSub = t0 + 2 * spread;
+          var sOsc = ac.createOscillator();
+          sOsc.type = 'sine';
+          sOsc.frequency.setValueAtTime(Math.max(28, freq / 2), tSub);
+          var sAtk = Math.max(attackGain + 0.004, 0.008);
+          var sGain = ac.createGain();
+          sGain.gain.setValueAtTime(0.00001, tSub);
+          sGain.gain.linearRampToValueAtTime(Math.max(0.001, effSub * amp), tSub + sAtk);
+          sGain.gain.exponentialRampToValueAtTime(0.0008, tSub + sAtk + decaySec);
+          sGain.gain.linearRampToValueAtTime(0.0001, tSub + sAtk + decaySec + releaseTail);
+          sOsc.connect(sGain);
+          sGain.connect(bus);
+          sOsc.start(tSub);
+          sOsc.stop(tSub + sAtk + decaySec + releaseTail + 0.015);
+        }
+      }
+
+      // Optional harmonic tone layer
+      if (role.tone) {
+        var tn = role.tone;
+        var tTone = now + 0.002 + (tn.dt || 0);
+        var tnFreq = PRESET.baseHz * tn.pitch * (1 + sharedPitchJitter * (tn.jitter !== undefined ? tn.jitter : 0.35));
+        var tnDecay = decaySec * (tn.decay || 1);
+        var tnOsc = ac.createOscillator();
+        tnOsc.type = 'sine';
+        tnOsc.frequency.setValueAtTime(tnFreq, tTone);
+        tnOsc.frequency.exponentialRampToValueAtTime(
+          Math.max(40, tn.glide ? tnFreq * tn.glide : tnFreq * 0.98),
+          tTone + tnDecay
+        );
+        var tnLp = ac.createBiquadFilter();
+        tnLp.type = 'lowpass';
+        tnLp.frequency.value = clamp(2.2 * PRESET.bodyLp, 880, 2400);
+        tnLp.Q.value = 0.45;
+        var tnGain = ac.createGain();
+        var tnAmp = 0.8 * (tn.gain || 0.05);
+        tnGain.gain.setValueAtTime(0.00001, tTone);
+        tnGain.gain.linearRampToValueAtTime(Math.max(0.0005, tnAmp), tTone + 0.006);
+        tnGain.gain.exponentialRampToValueAtTime(0.0008, tTone + 0.006 + tnDecay);
+        tnGain.gain.linearRampToValueAtTime(0.0001, tTone + 0.006 + tnDecay + releaseTail);
+        tnOsc.connect(tnLp);
+        tnLp.connect(tnGain);
+        tnGain.connect(bus);
+        tnOsc.start(tTone);
+        tnOsc.stop(tTone + 0.006 + tnDecay + releaseTail + 0.015);
+      }
+    }
+
+    function isMuted() { return muted; }
+    function setMuted(val) {
+      muted = !!val;
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    }
+
+    return { play: play, isMuted: isMuted, setMuted: setMuted, unlock: ensureContext };
+  })();
+  window.VelvetAudio = VelvetAudio;
+
+  // Unlock AudioContext on first user gesture (iOS Safari / Chrome friendly)
+  ['pointerdown', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function () { VelvetAudio.unlock(); }, { once: true, passive: true });
+  });
+
+  // ===========================================================================
+  // 2. Smooth Momentum Scrolling (Desktop Wheel Inertia + Smooth Anchor Glide)
+  //    Preserves 100% native touch momentum on iOS/Android mobile devices.
+  // ===========================================================================
+  var SmoothScroll = (function () {
+    var currentY = window.scrollY || window.pageYOffset || 0;
+    var targetY = currentY;
+    var rafId = null;
+    var active = false;
+    var ease = 0.115;
+
+    function maxScroll() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function hasOpenOverlay() {
+      return document.body.classList.contains('modal-open') ||
+        document.body.classList.contains('searching') ||
+        document.body.classList.contains('jm-drawer-open');
+    }
+
+    function isInsideScrollable(el) {
+      while (el && el !== document.body && el !== document.documentElement) {
+        var style = window.getComputedStyle(el);
+        var ov = style.overflowY;
+        if ((ov === 'auto' || ov === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+          return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    }
+
+    function step() {
+      var diff = targetY - currentY;
+      if (Math.abs(diff) < 0.45) {
+        currentY = targetY;
+        window.scrollTo(0, currentY);
+        active = false;
+        rafId = null;
+        return;
+      }
+      currentY += diff * ease;
+      window.scrollTo(0, currentY);
+      rafId = requestAnimationFrame(step);
+    }
+
+    function scrollToY(y) {
+      var dest = Math.max(0, Math.min(maxScroll(), y));
+      if (prefersReducedMotion) {
+        window.scrollTo(0, dest);
+        currentY = targetY = dest;
+        return;
+      }
+      currentY = window.scrollY || window.pageYOffset || 0;
+      targetY = dest;
+      if (!active) {
+        active = true;
+        rafId = requestAnimationFrame(step);
+      }
+    }
+
+    if (!prefersReducedMotion) {
+      window.addEventListener('wheel', function (e) {
+        if (e.ctrlKey || e.metaKey || hasOpenOverlay() || isInsideScrollable(e.target)) return;
+        // Let native horizontal trackpad gestures pass through
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        var delta = e.deltaY;
+        if (e.deltaMode === 1) delta *= 32;
+        else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
+        if (!active) {
+          currentY = window.scrollY || window.pageYOffset || 0;
+          targetY = currentY;
+        }
+        targetY = Math.max(0, Math.min(maxScroll(), targetY + delta * 1.05));
+        if (!active) {
+          active = true;
+          rafId = requestAnimationFrame(step);
+        }
+      }, { passive: false });
+
+      // Sync smoothly when user drags native scrollbar, uses keys, or swipes on touch
+      window.addEventListener('scroll', function () {
+        if (!active) {
+          currentY = window.scrollY || window.pageYOffset || 0;
+          targetY = currentY;
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchstart', function () {
+        if (active && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          active = false;
+        }
+        currentY = targetY = window.scrollY || window.pageYOffset || 0;
+      }, { passive: true });
+
+      window.addEventListener('keydown', function (e) {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) !== -1) {
+          if (active && rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+            active = false;
+          }
+        }
+      }, { passive: true });
+    }
+
+    return { scrollToY: scrollToY };
+  })();
+
+  // ===========================================================================
+  // 3. Toast Helper
+  // ===========================================================================
+  var toastEl = null;
+  var toastTimer = null;
+  function showToast(msg, soundRole) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'jm-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-open');
+    if (soundRole) VelvetAudio.play(soundRole);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('is-open');
+    }, 2600);
+  }
+
+  // ===========================================================================
+  // 4. DOM Ready — Wire UI Systems, Panels, Audio, Drawer, Rail & Easter Eggs
+  // ===========================================================================
+  document.addEventListener('DOMContentLoaded', function () {
+    // --- A. Top Scroll Progress Hairline ---
+    var progressBar = document.createElement('div');
+    progressBar.className = 'jm-scroll-progress';
+    progressBar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(progressBar);
+
+    // --- B. Navbar Utility Controls (Velvet Sound + Inspect Artwork) ---
+    var navRight = document.querySelector('#navbar-main .nav-icons');
+    var soundBtn = null;
+    var artBtn = null;
+    var artBanner = null;
+
+    function updateSoundBtn() {
+      if (!soundBtn) return;
+      var m = VelvetAudio.isMuted();
+      soundBtn.classList.toggle('is-muted', m);
+      soundBtn.classList.toggle('is-active', !m);
+      soundBtn.setAttribute('aria-pressed', String(!m));
+      soundBtn.setAttribute('title', m ? 'Enable Velvet UI sounds' : 'Mute Velvet UI sounds');
+      soundBtn.innerHTML = '<i class="fas ' + (m ? 'fa-volume-mute' : 'fa-volume-up') + '" aria-hidden="true"></i><span class="jm-util-label">' + (m ? 'Muted' : 'Sound') + '</span>';
+    }
+
+    if (navRight) {
+      var soundLi = document.createElement('li');
+      soundLi.className = 'nav-item d-flex align-items-center';
+      soundBtn = document.createElement('button');
+      soundBtn.type = 'button';
+      soundBtn.className = 'jm-nav-util-btn';
+      soundBtn.setAttribute('aria-label', 'Toggle UI sound');
+      updateSoundBtn();
+      soundBtn.addEventListener('click', function () {
+        var nextMuted = !VelvetAudio.isMuted();
+        VelvetAudio.setMuted(nextMuted);
+        updateSoundBtn();
+        if (!nextMuted) {
+          VelvetAudio.play('ui.confirm', true);
+          showToast('Velvet UI sound enabled');
+        } else {
+          VelvetAudio.play('toggle.off', true);
+          showToast('UI sound muted');
+        }
+      });
+      soundLi.appendChild(soundBtn);
+      navRight.appendChild(soundLi);
+
+      // Inspect Artwork toggle (homepage only)
+      if (document.getElementById('about') && document.getElementById('work')) {
+        var artLi = document.createElement('li');
+        artLi.className = 'nav-item d-flex align-items-center';
+        artBtn = document.createElement('button');
+        artBtn.type = 'button';
+        artBtn.className = 'jm-nav-util-btn';
+        artBtn.setAttribute('aria-label', 'Inspect background artwork');
+        artBtn.setAttribute('title', 'Inspect background artwork');
+        artBtn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i><span class="jm-util-label">Art</span>';
+
+        artBanner = document.createElement('div');
+        artBanner.className = 'jm-art-banner';
+        artBanner.innerHTML = '<span>Inspecting background artwork</span><button type="button">Restore UI</button>';
+        document.body.appendChild(artBanner);
+
+        function setInspectArt(on) {
+          document.body.classList.toggle('jm-inspect-art', on);
+          artBtn.classList.toggle('is-active', on);
+          artBtn.setAttribute('aria-pressed', String(on));
+          artBanner.classList.toggle('is-open', on);
+          VelvetAudio.play(on ? 'drawer.open' : 'drawer.close');
+        }
+
+        artBtn.addEventListener('click', function () {
+          setInspectArt(!document.body.classList.contains('jm-inspect-art'));
+        });
+        artBanner.querySelector('button').addEventListener('click', function () {
+          setInspectArt(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && document.body.classList.contains('jm-inspect-art')) {
+            setInspectArt(false);
+          }
+        });
+        artLi.appendChild(artBtn);
+        navRight.appendChild(artLi);
+      }
+    }
+
+    // --- C. Social Icon Accessibility & Smart Email Popover ---
+    var socialMeta = [
+      { match: '#contact-email', label: 'Email (jmorais@uvic.ca)' },
+      { match: 'github.com', label: 'GitHub (@IsolatedSingularity)' },
+      { match: 'linkedin.com', label: 'LinkedIn' },
+      { match: 'ichor.pages.dev', label: 'Ichor — Simulations & Art (ichor.pages.dev)' },
+      { match: 'IndustryCV.pdf', label: 'Industry Résumé (PDF)' }
+    ];
+    document.querySelectorAll('#about ul.network-icon a').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      for (var i = 0; i < socialMeta.length; i++) {
+        if (href.indexOf(socialMeta[i].match) !== -1) {
+          a.setAttribute('aria-label', socialMeta[i].label);
+          a.setAttribute('title', socialMeta[i].label);
+          break;
+        }
+      }
+    });
+
+    var emailLinks = document.querySelectorAll('a[href$="#contact-email"]');
+    if (emailLinks.length) {
+      var addr = [106,109,111,114,97,105,115,64,117,118,105,99,46,99,97]
+        .map(function (c) { return String.fromCharCode(c); }).join('');
+      var pop = document.createElement('div');
+      pop.className = 'jm-email-popover';
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Contact email');
+      pop.innerHTML =
+        '<span class="jm-eyebrow" style="margin-bottom:0.2rem;">DIRECT CONTACT</span>' +
+        '<span class="jm-email-addr">' + addr + '</span>' +
+        '<div class="jm-email-btns">' +
+          '<button type="button" class="btn btn-outline-primary btn-xs jm-copy-email"><i class="fas fa-copy mr-1"></i>Copy</button>' +
+          '<a class="btn btn-outline-primary btn-xs" href="mailto:' + addr + '" data-velvet="action.send"><i class="fas fa-envelope mr-1"></i>Open Mail</a>' +
+        '</div>';
+      document.body.appendChild(pop);
+
+      pop.querySelector('.jm-copy-email').addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(addr).then(function () {
+            showToast(addr + ' copied to clipboard', 'ui.confirm');
+          }).catch(function () {
+            showToast(addr, 'toast.in');
+          });
+        } else {
+          showToast(addr, 'toast.in');
+        }
+        pop.classList.remove('is-open');
+      });
+
+      emailLinks.forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wasOpen = pop.classList.contains('is-open');
+          if (wasOpen) {
+            pop.classList.remove('is-open');
+            VelvetAudio.play('drawer.close');
+            return;
+          }
+          var rect = el.getBoundingClientRect();
+          var top = Math.min(window.innerHeight - 130, rect.bottom + 10);
+          var left = Math.max(12, Math.min(window.innerWidth - 265, rect.left - 80));
+          pop.style.top = top + 'px';
+          pop.style.left = left + 'px';
+          pop.classList.add('is-open');
+          VelvetAudio.play('drawer.open');
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (pop.classList.contains('is-open') && !pop.contains(e.target)) {
+          pop.classList.remove('is-open');
+        }
+      });
+    }
+
+    // --- D. Quick-View Slide-Over Dossier Drawer (Work + Research) ---
+    var drawerBackdrop = document.createElement('div');
+    drawerBackdrop.className = 'jm-drawer-backdrop';
+    var drawer = document.createElement('aside');
+    drawer.className = 'jm-drawer';
+    drawer.setAttribute('role', 'dialog');
+    drawer.setAttribute('aria-modal', 'true');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.innerHTML =
+      '<div class="jm-drawer-header">' +
+        '<div><span class="jm-eyebrow" id="jm-drawer-eyebrow"></span><h3 id="jm-drawer-title"></h3></div>' +
+        '<button type="button" class="jm-drawer-close" aria-label="Close preview" data-velvet="drawer.close"><i class="fas fa-times" aria-hidden="true"></i></button>' +
+      '</div>' +
+      '<div class="jm-drawer-body">' +
+        '<div class="jm-drawer-figure" id="jm-drawer-figure-wrap"><img id="jm-drawer-img" src="" alt=""></div>' +
+        '<div class="jm-drawer-advisor" id="jm-drawer-advisor"></div>' +
+        '<p class="jm-drawer-summary" id="jm-drawer-summary"></p>' +
+        '<div class="jm-drawer-methods" id="jm-drawer-methods"></div>' +
+        '<div class="jm-drawer-actions" id="jm-drawer-actions"></div>' +
+      '</div>';
+    document.body.appendChild(drawerBackdrop);
+    document.body.appendChild(drawer);
+
+    function closeDrawer() {
+      if (!drawer.classList.contains('is-open')) return;
+      drawer.classList.remove('is-open');
+      drawerBackdrop.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('jm-drawer-open');
+      VelvetAudio.play('drawer.close');
+    }
+
+    function openDrawer(data) {
+      document.getElementById('jm-drawer-eyebrow').textContent = data.eyebrow || '';
+      document.getElementById('jm-drawer-title').textContent = data.title || '';
+      var figWrap = document.getElementById('jm-drawer-figure-wrap');
+      var imgEl = document.getElementById('jm-drawer-img');
+      if (data.img) {
+        imgEl.src = data.img;
+        imgEl.alt = data.title || '';
+        figWrap.style.display = 'flex';
+      } else {
+        figWrap.style.display = 'none';
+      }
+      var advEl = document.getElementById('jm-drawer-advisor');
+      advEl.textContent = data.advisor || '';
+      advEl.style.display = data.advisor ? 'block' : 'none';
+      document.getElementById('jm-drawer-summary').textContent = data.summary || '';
+
+      var methEl = document.getElementById('jm-drawer-methods');
+      methEl.innerHTML = '';
+      (data.methods || []).forEach(function (m) {
+        var sp = document.createElement('span');
+        sp.className = 'jm-chip';
+        sp.textContent = m;
+        methEl.appendChild(sp);
+      });
+
+      var actEl = document.getElementById('jm-drawer-actions');
+      actEl.innerHTML = '';
+      if (data.url) {
+        var a = document.createElement('a');
+        a.className = 'jm-pill-cta jm-pill-cta--primary';
+        a.href = data.url;
+        a.setAttribute('data-velvet', 'action.send');
+        a.innerHTML = '<i class="fas fa-book-open" aria-hidden="true"></i> Full Dossier';
+        actEl.appendChild(a);
+      }
+      (data.extraLinks || []).forEach(function (lnk) {
+        var ea = document.createElement('a');
+        ea.className = 'jm-pill-cta';
+        ea.href = lnk.href;
+        if (lnk.external) {
+          ea.target = '_blank';
+          ea.rel = 'noopener noreferrer';
+        }
+        ea.setAttribute('data-velvet', 'action.send');
+        ea.innerHTML = lnk.html;
+        actEl.appendChild(ea);
+      });
+
+      drawer.classList.add('is-open');
+      drawerBackdrop.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('jm-drawer-open');
+      VelvetAudio.play('drawer.open');
+    }
+
+    drawerBackdrop.addEventListener('click', closeDrawer);
+    drawer.querySelector('.jm-drawer-close').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Wire Research cards' Preview buttons
+    document.querySelectorAll('#projects .jm-quick-view-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('article');
+        if (!card) return;
+        var extraLinks = [];
+        card.querySelectorAll('.jm-card-actions a').forEach(function (a) {
+          if (a.getAttribute('href') === card.getAttribute('data-url')) return;
+          extraLinks.push({
+            href: a.getAttribute('href'),
+            external: a.getAttribute('target') === '_blank',
+            html: a.innerHTML
+          });
+        });
+        var rawMethods = card.getAttribute('data-methods') || '';
+        openDrawer({
+          eyebrow: card.getAttribute('data-eyebrow'),
+          title: card.getAttribute('data-title'),
+          img: card.getAttribute('data-img'),
+          advisor: card.getAttribute('data-advisor'),
+          summary: card.getAttribute('data-summary'),
+          methods: rawMethods ? rawMethods.split(',').map(function (s) { return s.trim(); }) : [],
+          url: card.getAttribute('data-url'),
+          extraLinks: extraLinks
+        });
+      });
+    });
+
+    // --- E. Enrich #work Cards with Eyebrows, Reveal & Quick Preview ---
+    var workMeta = {
+      '/project/dmrjtensor/': { eyebrow: 'FEATURED // JULIA · OPEN-SOURCE HPC', methods: ['Julia', 'Tensor Networks', 'DMRG', 'Block-Sparse Linear Algebra', 'HPC'] },
+      '/project/qldpc/': { eyebrow: 'BTQ TECHNOLOGIES // 2025 · QEC TOOLKIT', methods: ['Python', 'Qiskit', 'qLDPC Codes', 'Belief Propagation', '3D Visualization'] },
+      '/project/tqnn/': { eyebrow: 'FUDAN UNIVERSITY // 2024 · PYTHON PACKAGE', methods: ['Python', 'TQFT', 'Tensor Networks', 'QML', 'CI / pytest'] },
+      '/project/leonne/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · CONSENSUS', methods: ['Python', 'Topological Data Analysis', 'Post-Quantum Consensus', 'QKD'] },
+      '/project/qring/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · RANDOMNESS', methods: ['Python', 'Solidity', 'QRNG', 'Consensus Validation'] },
+      '/project/basiq/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · INTERNAL & PARTNER', methods: ['TypeScript', 'Next.js', 'Domain LLM Systems', 'Quantum Education'] },
+      '/project/qbyte/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · RISK ANALYTICS', methods: ['TypeScript', 'Post-Quantum Migration', 'Cryptographic Risk Modeling'] }
+    };
+
+    document.querySelectorAll('#work .view-showcase').forEach(function (card) {
+      card.classList.add('jm-reveal');
+      var titleLink = card.querySelector('.article-title a');
+      var href = titleLink ? titleLink.getAttribute('href') : '';
+      var meta = workMeta[href] || { eyebrow: 'ENGINEERING // PRODUCTION SOFTWARE', methods: [] };
+
+      var titleWrap = card.querySelector('.article-title');
+      if (titleWrap && !card.querySelector('.jm-eyebrow')) {
+        var eb = document.createElement('span');
+        eb.className = 'jm-eyebrow';
+        eb.textContent = meta.eyebrow;
+        titleWrap.parentNode.insertBefore(eb, titleWrap);
+      }
+
+      var btnLinks = card.querySelector('.btn-links');
+      if (!btnLinks) {
+        var contentCol = card.querySelector('.row > div:not(.order-first)');
+        if (contentCol) {
+          btnLinks = document.createElement('div');
+          btnLinks.className = 'btn-links';
+          contentCol.appendChild(btnLinks);
+        }
+      }
+      if (btnLinks) {
+        var pv = document.createElement('button');
+        pv.type = 'button';
+        pv.className = 'btn btn-outline-primary btn-sm jm-quick-view-btn';
+        pv.setAttribute('data-velvet', 'drawer.open');
+        pv.innerHTML = '<i class="fas fa-eye mr-1" aria-hidden="true"></i> Preview';
+        pv.addEventListener('click', function () {
+          var img = card.querySelector('img');
+          var sum = card.querySelector('.article-style');
+          var extras = [];
+          btnLinks.querySelectorAll('a').forEach(function (a) {
+            extras.push({ href: a.getAttribute('href'), external: true, html: a.innerHTML });
+          });
+          openDrawer({
+            eyebrow: meta.eyebrow,
+            title: titleLink ? titleLink.textContent.trim() : '',
+            img: img ? img.getAttribute('src') : '',
+            advisor: '',
+            summary: sum ? sum.textContent.trim() : '',
+            methods: meta.methods,
+            url: href,
+            extraLinks: extras
+          });
+        });
+        btnLinks.insertBefore(pv, btnLinks.firstChild);
+      }
+    });
+
+    // --- F. One-Click Copy BibTeX on Publication Cards ---
+    document.querySelectorAll('#publications .pub-list-item.view-citation').forEach(function (item) {
+      item.classList.add('jm-reveal');
+      var citeTrigger = item.querySelector('a.js-cite-modal');
+      var bibUrl = citeTrigger ? citeTrigger.getAttribute('data-filename') : '';
+      var actionsP = citeTrigger ? citeTrigger.parentElement : null;
+      if (bibUrl && actionsP) {
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-outline-primary btn-page-header btn-sm jm-copy-bib';
+        copyBtn.innerHTML = '<i class="fas fa-copy mr-1" aria-hidden="true"></i> Copy BibTeX';
+        copyBtn.addEventListener('click', function () {
+          fetch(bibUrl)
+            .then(function (r) { return r.text(); })
+            .then(function (txt) {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(txt.trim());
+              }
+            })
+            .then(function () {
+              showToast('BibTeX copied to clipboard', 'ui.confirm');
+            })
+            .catch(function () {
+              showToast('Could not copy BibTeX', 'state.error');
+            });
+        });
+        actionsP.appendChild(copyBtn);
+      }
+    });
+
+    // --- G. Research Category Filter Pills ---
+    var filterPills = document.querySelectorAll('#projects .jm-filter-pill');
+    var researchCards = document.querySelectorAll('#projects [data-category]');
+    var featHeader = document.querySelector('#projects [data-tier="featured"]');
+    var archHeader = document.querySelector('#projects [data-tier="archive"]');
+    var featGrid = document.querySelector('#projects [data-tier-grid="featured"]');
+    var archGrid = document.querySelector('#projects [data-tier-grid="archive"]');
+
+    filterPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        var cat = pill.getAttribute('data-filter');
+        filterPills.forEach(function (p) {
+          var isAct = p === pill;
+          p.classList.toggle('is-active', isAct);
+          p.setAttribute('aria-selected', String(isAct));
+        });
+        var featVisible = 0;
+        var archVisible = 0;
+        researchCards.forEach(function (card) {
+          var match = (cat === 'all') || (card.getAttribute('data-category') === cat);
+          card.classList.toggle('jm-is-hidden', !match);
+          if (match) {
+            card.classList.add('is-visible');
+            if (featGrid && featGrid.contains(card)) featVisible++;
+            if (archGrid && archGrid.contains(card)) archVisible++;
+          }
+        });
+        if (featHeader) featHeader.classList.toggle('jm-is-hidden', featVisible === 0);
+        if (featGrid) featGrid.classList.toggle('jm-is-hidden', featVisible === 0);
+        if (archHeader) archHeader.classList.toggle('jm-is-hidden', archVisible === 0);
+        if (archGrid) archGrid.classList.toggle('jm-is-hidden', archVisible === 0);
+      });
+    });
+
+    // --- H. Desktop Side Section Rail + Accurate ScrollSpy + Smooth Anchors ---
+    var sectionDefs = [
+      { id: 'about', label: '01 Bio' },
+      { id: 'work', label: '02 Work' },
+      { id: 'publications', label: '03 Pubs' },
+      { id: 'talks', label: '04 Talks' },
+      { id: 'projects', label: '05 Research' },
+      { id: 'fellowships', label: '06 Awards' },
+      { id: 'notes', label: '07 Notes' }
+    ].filter(function (s) { return !!document.getElementById(s.id); });
+
+    var railLinks = [];
+    if (sectionDefs.length >= 4) {
+      var rail = document.createElement('nav');
+      rail.className = 'jm-section-rail';
+      rail.setAttribute('aria-label', 'Page sections');
+      sectionDefs.forEach(function (s) {
+        var a = document.createElement('a');
+        a.href = '#' + s.id;
+        a.setAttribute('data-label', s.label);
+        a.setAttribute('aria-label', s.label);
+        a.setAttribute('data-velvet', 'ui.progress');
+        rail.appendChild(a);
+        railLinks.push({ id: s.id, el: a });
+      });
+      document.body.appendChild(rail);
+    }
+
+    function updateScrollUI() {
+      var scrollTop = window.scrollY || window.pageYOffset || 0;
+      var maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var ratio = Math.max(0, Math.min(1, scrollTop / maxS));
+      progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+
+      if (!sectionDefs.length) return;
+      var probeY = scrollTop + Math.min(220, window.innerHeight * 0.3);
+      var activeId = sectionDefs[0].id;
+      for (var i = 0; i < sectionDefs.length; i++) {
+        var sec = document.getElementById(sectionDefs[i].id);
+        if (sec && sec.offsetTop <= probeY) {
+          activeId = sectionDefs[i].id;
+        }
+      }
+      if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+        activeId = sectionDefs[sectionDefs.length - 1].id;
+      }
+
+      railLinks.forEach(function (r) {
+        r.el.classList.toggle('is-active', r.id === activeId);
+      });
+      document.querySelectorAll('#navbar-main .nav-link[href*="#"]').forEach(function (lnk) {
+        var hash = (lnk.getAttribute('href') || '').split('#')[1];
+        lnk.classList.toggle('jm-nav-active', hash === activeId);
+        if (hash && hash !== activeId) lnk.classList.remove('active');
+      });
+    }
+
+    window.addEventListener('scroll', updateScrollUI, { passive: true });
+    window.addEventListener('resize', updateScrollUI, { passive: true });
+    updateScrollUI();
+
+    // Smooth anchor navigation in capture phase so Wowchemy jQuery scroll doesn't collide
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href*="#"]');
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href === '#contact-email' || href === '#' || a.classList.contains('dropdown-toggle') || href.indexOf('modal') !== -1) return;
+      var parts = href.split('#');
+      var path = parts[0];
+      var hash = parts[1];
+      if (!hash) return;
+      var isSamePage = (!path || path === '/' || path === window.location.pathname);
+      if (!isSamePage) return;
+      var target = document.getElementById(hash);
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      VelvetAudio.play(a.getAttribute('data-velvet') || 'toggle.on');
+      var navEl = document.getElementById('navbar-main');
+      var navH = navEl ? navEl.offsetHeight : 64;
+      var destY = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - navH + 8;
+      SmoothScroll.scrollToY(destY);
+      if (history.replaceState) {
+        try { history.replaceState(null, '', '#' + hash); } catch (err) {}
+      }
+      // Auto-close collapsed mobile navbar
+      var navCollapse = document.getElementById('navbar-content');
+      if (navCollapse && navCollapse.classList.contains('show')) {
+        var toggler = document.querySelector('#navbar-main .navbar-toggler');
+        if (toggler) toggler.click();
+      }
+    }, true);
+
+    // --- I. Global Delegated Velvet UI Click Sounds (Earned: clicks only) ---
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-velvet], a.btn, button.btn, #navbar-main a.nav-link, #navbar-main a.dropdown-item, #about ul.network-icon a, .js-search');
+      if (!trigger) return;
+      // Avoid double-triggering elements that play their own role sound
+      if (
+        trigger === soundBtn ||
+        trigger === artBtn ||
+        trigger.id === 'jm-crest-trigger' ||
+        trigger.classList.contains('jm-copy-email') ||
+        trigger.classList.contains('jm-copy-bib') ||
+        trigger.classList.contains('jm-drawer-close') ||
+        trigger.classList.contains('jm-quick-view-btn')
+      ) return;
+      if (trigger.getAttribute('href') && trigger.getAttribute('href').indexOf('#contact-email') !== -1) return;
+      var explicit = trigger.getAttribute('data-velvet');
+      if (explicit) {
+        VelvetAudio.play(explicit);
+      } else if (trigger.classList.contains('js-search') || trigger.classList.contains('js-cite-modal')) {
+        VelvetAudio.play('drawer.open');
+      } else if (trigger.classList.contains('nav-link') || trigger.classList.contains('dropdown-item')) {
+        VelvetAudio.play('toggle.on');
+      } else {
+        VelvetAudio.play('action.send');
+      }
+    });
+
+    // --- J. Scroll Reveal Stagger & Card Cursor Glow ---
+    var reveals = document.querySelectorAll('.jm-reveal');
+    if (reveals.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
+      var io = new IntersectionObserver(function (entries) {
+        var batch = 0;
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var el = entry.target;
+            el.style.transitionDelay = Math.min(batch * 55, 220) + 'ms';
+            el.classList.add('is-visible');
+            io.unobserve(el);
+            batch++;
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('is-visible'); });
+    }
+
+    if (!isTouchDevice && !prefersReducedMotion) {
+      document.addEventListener('pointermove', function (e) {
+        var card = e.target.closest('.jm-glass-card, #work .view-showcase');
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - rect.left).toFixed(1) + 'px');
+        card.style.setProperty('--my', (e.clientY - rect.top).toFixed(1) + 'px');
+      }, { passive: true });
+    }
+
+    // --- K. Subtle Ambient Dust / Tensor-Filament Canvas in #about ---
+    var aboutSec = document.getElementById('about');
+    if (aboutSec && !prefersReducedMotion) {
+      var canvas = document.createElement('canvas');
+      canvas.id = 'jm-ambient-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      aboutSec.insertBefore(canvas, aboutSec.firstChild);
+
+      var g2d = canvas.getContext('2d');
+      var w = 0, h = 0, dpr = 1;
+      var particles = [];
+      var pCount = window.innerWidth < 768 ? 18 : 34;
+      var pointer = { x: -9999, y: -9999 };
+      var inView = true;
+
+      function resizeCanvas() {
+        var rect = aboutSec.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        w = Math.max(1, rect.width);
+        h = Math.max(1, rect.height);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        g2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        particles = [];
+        for (var i = 0; i < pCount; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.22,
+            vy: -0.06 - Math.random() * 0.14,
+            r: 0.9 + Math.random() * 1.4,
+            rose: Math.random() > 0.55,
+            alpha: 0.18 + Math.random() * 0.32
+          });
+        }
+      }
+
+      resizeCanvas();
+      initParticles();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      if (!isTouchDevice) {
+        aboutSec.addEventListener('pointermove', function (e) {
+          var rect = aboutSec.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+        }, { passive: true });
+        aboutSec.addEventListener('pointerleave', function () {
+          pointer.x = -9999; pointer.y = -9999;
+        }, { passive: true });
+      }
+
+      if ('IntersectionObserver' in window) {
+        var cio = new IntersectionObserver(function (entries) {
+          inView = entries[0] && entries[0].isIntersecting;
+        }, { threshold: 0.01 });
+        cio.observe(aboutSec);
+      }
+
+      function tickCanvas() {
+        requestAnimationFrame(tickCanvas);
+        if (!inView || document.hidden) return;
+        g2d.clearRect(0, 0, w, h);
+
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+
+          // Subtle filament to pointer when close
+          var dx = pointer.x - p.x;
+          var dy = pointer.y - p.y;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < 22000) {
+            var lineA = (1 - Math.sqrt(distSq) / 148) * 0.22;
+            g2d.strokeStyle = 'rgba(212, 96, 122, ' + lineA.toFixed(3) + ')';
+            g2d.lineWidth = 0.8;
+            g2d.beginPath();
+            g2d.moveTo(p.x, p.y);
+            g2d.lineTo(pointer.x, pointer.y);
+            g2d.stroke();
+          }
+
+          // Subtle filament between close neighbors
+          for (var j = i + 1; j < particles.length; j++) {
+            var q = particles[j];
+            var ndx = q.x - p.x;
+            var ndy = q.y - p.y;
+            var ndSq = ndx * ndx + ndy * ndy;
+            if (ndSq < 11000) {
+              var nA = (1 - Math.sqrt(ndSq) / 105) * 0.09;
+              g2d.strokeStyle = 'rgba(240, 210, 220, ' + nA.toFixed(3) + ')';
+              g2d.lineWidth = 0.6;
+              g2d.beginPath();
+              g2d.moveTo(p.x, p.y);
+              g2d.lineTo(q.x, q.y);
+              g2d.stroke();
+            }
+          }
+
+          g2d.fillStyle = p.rose
+            ? 'rgba(235, 130, 155, ' + p.alpha + ')'
+            : 'rgba(248, 228, 200, ' + (p.alpha * 0.85) + ')';
+          g2d.beginPath();
+          g2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          g2d.fill();
+        }
+      }
+      requestAnimationFrame(tickCanvas);
+    }
+
+    // --- L. Interactive Footer Crest Easter Egg ---
+    var crestBtn = document.getElementById('jm-crest-trigger');
+    if (crestBtn) {
+      var notes = [
+        'Observation collapses the eigenstate.',
+        'S = -Tr(ρ ln ρ) — entanglement remembers.',
+        'More worlds live at ichor.pages.dev.',
+        'Still scrolling? You are thorough.'
+      ];
+      var nIdx = 0;
+      crestBtn.addEventListener('click', function () {
+        showToast(notes[nIdx % notes.length], 'toast.in');
+        nIdx++;
+      });
+    }
+  });
+
+  // --- M. Polished DevTools Console Easter Egg (Single-Shot, No Infinite Poll) ---
+  (function () {
+    var printed = false;
+    var threshold = 210;
+    var timer = setInterval(function () {
+      var wDiff = window.outerWidth - window.innerWidth;
+      var hDiff = window.outerHeight - window.innerHeight;
+      if (!printed && (wDiff > threshold || hDiff > threshold)) {
+        printed = true;
+        clearInterval(timer);
+        console.log('%c ', 'font-size: 1px; padding: 36px 72px; background: linear-gradient(#050508, #050508);');
+        console.log('%cHello.', 'color: #d4607a; font-size: 16px; font-family: monospace;');
+        console.log('%cYou\'re curious. I like that about you.', 'color: #9a9eae; font-size: 12px; font-family: monospace;');
+        console.log('%cBut you won\'t find anything here. Or will you?', 'color: #666a78; font-size: 11px; font-family: monospace; font-style: italic;');
+        console.log('%c ', 'font-size: 1px; padding: 24px 72px; background: linear-gradient(#050508, #050508);');
+      }
+    }, 1000);
+  })();
+})();
+</script>

@@ -1,6 +1,4 @@
 # Navigation Links
-#   To link a homepage widget, specify the URL as a hash `#` followed by the filename of the
-#     desired widget in your `content/home/` folder.
 #   The weight parameter defines the order that the links will appear in.
 
 main:
@@ -13,15 +11,26 @@ main:
   - name: Publications
     url: '#publications'
     weight: 25
+  - name: Talks
+    url: '#talks'
+    weight: 30
   - name: Research
     url: '#projects'
-    weight: 30
-  - name: Résumé
-    url: uploads/IndustryCV.pdf
+    weight: 35
+  - name: Fellowships
+    url: '#fellowships'
+    weight: 40
+  - name: Notes
+    url: '#notes'
+    weight: 45
+  - name: CV
+    identifier: cv
     weight: 50
-
-# Link to a PDF of your resume/CV from the menu.
-# To enable, copy your resume/CV to `static/uploads/resume.pdf` and uncomment the lines below.
-#  - name: CV
-#    url: uploads/resume.pdf
-#    weight: 70
+  - name: Industry Résumé
+    url: uploads/IndustryCV.pdf
+    parent: cv
+    weight: 10
+  - name: Academic CV
+    url: uploads/AcademicCV.pdf
+    parent: cv
+    weight: 20

@@ -1,25 +1,26 @@
 {{ define "main" }}
-<div class="container py-5">
+<div class="container py-5 jm-404-wrap">
   <div class="row justify-content-center">
     <div class="col-md-8 text-center">
-      <h1 style="font-size: 8rem; font-weight: bold; color: #d4607a; margin-bottom: 0;">404</h1>
-      <h2 style="font-size: 2rem; margin-bottom: 1.5rem;">Lost in the quantum foam</h2>
-      <p style="font-size: 1.1rem; color: #888; margin-bottom: 2rem;">
-        The page you're looking for has tunneled to another dimension.<br>
-        Perhaps it collapsed into a different eigenstate.
-      </p>
-      <div style="margin-bottom: 2rem;">
-        <pre style="display: inline-block; text-align: left; color: #d4607a; font-size: 0.9rem; background: rgba(212, 96, 122, 0.05); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(212, 96, 122, 0.2);">
-|ψ⟩ = α|found⟩ + β|404⟩
+      <div class="jm-glass-panel jm-404-card">
+        <span class="jm-eyebrow">STATE COLLAPSE // HTTP 404</span>
+        <h1 class="jm-404-code">404</h1>
+        <h2 class="jm-404-title">Lost in the quantum foam</h2>
+        <p class="jm-404-desc">
+          The page you're looking for has tunneled to another dimension.<br>
+          Perhaps it collapsed into a different eigenstate.
+        </p>
+        <div class="jm-404-ket-wrap">
+          <pre class="jm-404-ket">|ψ⟩ = α|found⟩ + β|404⟩
 
-After measurement: |404⟩ 
+After measurement: |404⟩
 
-P(404) = |β|² = 1.00
-        </pre>
+P(404) = |β|² = 1.00</pre>
+        </div>
+        <a href="/" class="btn btn-primary btn-lg jm-btn-accent" data-velvet="action.send">
+          Return to Observable Universe
+        </a>
       </div>
-      <a href="/" class="btn btn-primary btn-lg" style="background: #d4607a; border-color: #d4607a; color: #fff;">
-        Return to Observable Universe
-      </a>
     </div>
   </div>
 </div>
