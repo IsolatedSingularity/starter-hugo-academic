@@ -18,7 +18,7 @@ sections:
             brightness: 0.72
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: portfolio
@@ -37,12 +37,12 @@ sections:
       view: showcase
       background:
         image:
-          filename: canal.jpg
+          filename: flare.jpg
           filters:
-            brightness: 0.74
+            brightness: 0.78
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: collection
@@ -60,12 +60,12 @@ sections:
       view: citation
       background:
         image:
-          filename: work.jpg
+          filename: archway.jpg
           filters:
             brightness: 0.68
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: markdown
@@ -85,8 +85,8 @@ sections:
               <h3><a href="/talk/quantum-days-2025/">Topological Approaches to Cryptographic Protocols for Distributed Consensus Networks</a></h3>
               <p>Presented topological data analysis frameworks developed at BTQ Technologies to characterize adversarial resilience, trust partitioning, and autonomous evolution in post-quantum distributed consensus networks.</p>
               <div class="jm-card-actions">
-                <a class="btn btn-outline-primary btn-sm" href="https://drive.google.com/file/d/1U6CjpCloC6ouoIY413XRLKbQauclKud8/view?usp=sharing" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-desktop mr-1" aria-hidden="true"></i> Slides</a>
-                <a class="btn btn-outline-primary btn-sm" href="/project/leonne/" data-velvet="toggle.on"><i class="fas fa-file-alt mr-1" aria-hidden="true"></i> Léonne Dossier</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://drive.google.com/file/d/1U6CjpCloC6ouoIY413XRLKbQauclKud8/view?usp=sharing" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-desktop" aria-hidden="true"></i> Slides</a>
+                <a class="btn btn-outline-primary btn-sm" href="/project/leonne/" data-velvet="toggle.on"><i class="fas fa-file-alt" aria-hidden="true"></i> Project</a>
               </div>
             </div>
           </article>
@@ -99,8 +99,8 @@ sections:
               <h3><a href="/talk/interstellar-symposium-2023/">Light Interference and the Dynamical Casimir Effect in Photon Recycling</a></h3>
               <p>Presented scalar quantum field theory calculations of dynamical Casimir corrections to radiation pressure in relativistically moving mirror cavities for laser-driven light propulsion.</p>
               <div class="jm-card-actions">
-                <a class="btn btn-outline-primary btn-sm" href="https://drive.google.com/file/d/1VYLasB0CmDBeGCXjdReEcT1c4UVMh_QL/view?usp=sharing" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-desktop mr-1" aria-hidden="true"></i> Slides</a>
-                <a class="btn btn-outline-primary btn-sm" href="/project/casimir/casimir.pdf" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-file-pdf mr-1" aria-hidden="true"></i> Paper PDF</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://drive.google.com/file/d/1VYLasB0CmDBeGCXjdReEcT1c4UVMh_QL/view?usp=sharing" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-desktop" aria-hidden="true"></i> Slides</a>
+                <a class="btn btn-outline-primary btn-sm" href="/project/casimir/casimir.pdf" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a>
               </div>
             </div>
           </article>
@@ -113,8 +113,8 @@ sections:
               <h3><a href="/talk/physics-ai-workshop-2019/">Quantum Hamilton–Jacobi Trajectories via Recurrent Neural Networks and Crank–Nicolson</a></h3>
               <p>Presented numerical solutions of the quantum Hamilton–Jacobi equations and de Broglie–Bohm trajectories across barrier potentials using Crank–Nicolson PDE integration paired with RNNs.</p>
               <div class="jm-card-actions">
-                <a class="btn btn-outline-primary btn-sm" href="/project/quantumtheory/bohmian.pdf" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-file-pdf mr-1" aria-hidden="true"></i> Paper PDF</a>
-                <a class="btn btn-outline-primary btn-sm" href="https://github.com/IsolatedSingularity/Quantum-Trajectories/tree/main" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fab fa-github mr-1" aria-hidden="true"></i> GitHub</a>
+                <a class="btn btn-outline-primary btn-sm" href="/project/quantumtheory/bohmian.pdf" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://github.com/IsolatedSingularity/Quantum-Trajectories/tree/main" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
               </div>
             </div>
           </article>
@@ -128,7 +128,7 @@ sections:
             brightness: 0.68
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: markdown
@@ -165,9 +165,9 @@ sections:
               <p>Developing numerical quantum many-body methods for quantum chemistry, molecular dynamics, and quantum communication using exact diagonalization and tensor-network algorithms on Linux HPC clusters.</p>
               <p class="jm-advisor-line"><strong>Advisor:</strong> <a href="https://www.uvic.ca/science/chemistry/people/faculty/profiles/baker-thomas.php" target="_blank" rel="noopener noreferrer">Prof. Thomas Baker</a></p>
               <div class="jm-card-actions">
-                <button type="button" class="btn btn-outline-primary btn-sm jm-quick-view-btn" data-velvet="drawer.open"><i class="fas fa-eye mr-1" aria-hidden="true"></i> Preview</button>
-                <a class="btn btn-outline-primary btn-sm" href="/project/phd-manybody/" data-velvet="toggle.on"><i class="fas fa-book-open mr-1" aria-hidden="true"></i> Dossier</a>
-                <a class="btn btn-outline-primary btn-sm" href="https://github.com/bakerte/DMRJtensor.jl" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fab fa-github mr-1" aria-hidden="true"></i> DMRJtensor.jl</a>
+                <button type="button" class="btn btn-outline-primary btn-sm jm-quick-view-btn" data-velvet="drawer.open"><i class="fas fa-eye" aria-hidden="true"></i> Preview</button>
+                <a class="btn btn-outline-primary btn-sm" href="/project/phd-manybody/" data-velvet="toggle.on"><i class="fas fa-book-open" aria-hidden="true"></i> Dossier</a>
+                <a class="btn btn-outline-primary btn-sm" href="https://github.com/bakerte/DMRJtensor.jl" target="_blank" rel="noopener noreferrer" data-velvet="action.send"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a>
               </div>
             </div>
           </article>
@@ -370,7 +370,7 @@ sections:
             brightness: 0.72
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: markdown
@@ -455,7 +455,7 @@ sections:
             brightness: 0.70
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: markdown
@@ -517,10 +517,10 @@ sections:
         image:
           filename: onobane.jpg
           filters:
-            brightness: 0.60
+            brightness: 0.62
           size: cover
           position: center
-          parallax: false
+          parallax: true
           text_color_light: true
 
   - block: markdown
@@ -548,7 +548,7 @@ sections:
             <a href="https://www.pixiv.net/en/users/9678597" target="_blank" rel="noopener noreferrer">Y_Y</a>,
             <a href="https://lit.link/onobane" target="_blank" rel="noopener noreferrer">Onobane</a>,
             <a href="https://www.tumblr.com/mintaii" target="_blank" rel="noopener noreferrer">mintaii</a>,
-            and <a href="https://en.wikipedia.org/wiki/Notname" target="_blank" rel="noopener noreferrer" title="In art history, a notname is a provisional name for an unidentified artist">an unknown hand</a>!
+            and <a href="https://en.wikipedia.org/wiki/Notname" target="_blank" rel="noopener noreferrer" title="In art history, a notname is a provisional name for an unidentified artist">a few unknown hands</a>.
           </div>
           <div class="jm-crest-wrap">
             <button type="button" class="jm-crest-btn" id="jm-crest-trigger" aria-label="Toggle observation note">

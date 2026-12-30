@@ -8,7 +8,7 @@ tags:
   - Post-Quantum Cryptography
   - TypeScript
 links:
-  - name: Live Site
+  - name: Demo
     url: https://qbyte.netlify.app/
     icon_pack: fas
     icon: link

@@ -15,7 +15,7 @@ links:
 image:
   focal_point: Smart
 url_pdf: ""
-url_code: "https://github.com/IsolatedSingularity/FRB-Analysis"
+url_code: ""
 url_video: ""
 ---
 

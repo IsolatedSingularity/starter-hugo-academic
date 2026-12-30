@@ -13,7 +13,7 @@ links:
     url: https://github.com/IsolatedSingularity/Quantum-Chemistry-Eigensolver
     icon_pack: fab
     icon: github
-  - name: Workshop Presentation
+  - name: Slides
     url: https://drive.google.com/file/d/1Bnv3afz3bQd2RWGMXpu5uxN10CPC2vnw/view?usp=sharing
     icon_pack: fas
     icon: desktop
@@ -21,7 +21,7 @@ image:
   filename: featured.jpg
   focal_point: Smart
 url_pdf: ""
-url_code: "https://github.com/IsolatedSingularity/Quantum-Chemistry-Eigensolver"
+url_code: ""
 url_video: ""
 ---
 

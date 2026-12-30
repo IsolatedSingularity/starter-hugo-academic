@@ -435,41 +435,43 @@
     progressBar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(progressBar);
 
-    // --- B. Navbar Utility Control (Inspect Artwork) ---
+    // Disable Bootstrap's built-in scrollspy so it never conflicts with our active nav state
+    document.body.removeAttribute('data-spy');
+    document.body.removeAttribute('data-target');
+
+    // --- B. Navbar Utility Control (Eye-Only Artwork Toggle + Align Search) ---
     var navRight = document.querySelector('#navbar-main .nav-icons');
     var artBtn = null;
-    var artBanner = null;
 
     if (navRight) {
-      // Inspect Artwork toggle (homepage only)
+      // Ensure search <li> shares exact flex centering with eye icon
+      navRight.querySelectorAll(':scope > li').forEach(function (li) {
+        li.classList.add('d-flex', 'align-items-center');
+      });
+
+      // Eye-only Artwork toggle (homepage only, no label, no banner)
       if (document.getElementById('about') && document.getElementById('work')) {
         var artLi = document.createElement('li');
         artLi.className = 'nav-item d-flex align-items-center';
         artBtn = document.createElement('button');
         artBtn.type = 'button';
         artBtn.className = 'jm-nav-util-btn';
-        artBtn.setAttribute('aria-label', 'Inspect background artwork');
-        artBtn.setAttribute('title', 'Inspect background artwork');
-        artBtn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i><span class="jm-util-label">Art</span>';
-
-        artBanner = document.createElement('div');
-        artBanner.className = 'jm-art-banner';
-        artBanner.innerHTML = '<span>Inspecting background artwork</span><button type="button">Restore UI</button>';
-        document.body.appendChild(artBanner);
+        artBtn.setAttribute('aria-label', 'Toggle artwork view');
+        artBtn.setAttribute('title', 'View background artwork');
+        artBtn.setAttribute('aria-pressed', 'false');
+        artBtn.innerHTML = '<i class="fas fa-eye" aria-hidden="true"></i>';
 
         function setInspectArt(on) {
           document.body.classList.toggle('jm-inspect-art', on);
           artBtn.classList.toggle('is-active', on);
           artBtn.setAttribute('aria-pressed', String(on));
-          artBanner.classList.toggle('is-open', on);
+          artBtn.setAttribute('title', on ? 'Restore page' : 'View background artwork');
+          artBtn.innerHTML = '<i class="fas ' + (on ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i>';
           VelvetAudio.play(on ? 'drawer.open' : 'drawer.close');
         }
 
         artBtn.addEventListener('click', function () {
           setInspectArt(!document.body.classList.contains('jm-inspect-art'));
-        });
-        artBanner.querySelector('button').addEventListener('click', function () {
-          setInspectArt(false);
         });
         document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && document.body.classList.contains('jm-inspect-art')) {
@@ -761,7 +763,7 @@
         var copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'btn btn-outline-primary btn-page-header btn-sm jm-copy-bib';
-        copyBtn.innerHTML = '<i class="fas fa-copy mr-1" aria-hidden="true"></i> Copy BibTeX';
+        copyBtn.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i> Copy Bib';
         copyBtn.addEventListener('click', function () {
           fetch(bibUrl)
             .then(function (r) { return r.text(); })
@@ -793,10 +795,12 @@
       pill.addEventListener('click', function () {
         var cat = pill.getAttribute('data-filter');
         filterPills.forEach(function (p) {
-          var isAct = p === pill;
-          p.classList.toggle('is-active', isAct);
+          var isAct = (p === pill);
+          p.classList.remove('is-active', 'active');
+          if (isAct) p.classList.add('is-active');
           p.setAttribute('aria-selected', String(isAct));
         });
+        if (pill.blur) pill.blur();
         var featVisible = 0;
         var archVisible = 0;
         researchCards.forEach(function (card) {
@@ -865,10 +869,11 @@
       railLinks.forEach(function (r) {
         r.el.classList.toggle('is-active', r.id === activeId);
       });
-      document.querySelectorAll('#navbar-main .nav-link[href*="#"]').forEach(function (lnk) {
-        var hash = (lnk.getAttribute('href') || '').split('#')[1];
-        lnk.classList.toggle('jm-nav-active', hash === activeId);
-        if (hash && hash !== activeId) lnk.classList.remove('active');
+      document.querySelectorAll('#navbar-main .nav-link').forEach(function (lnk) {
+        lnk.classList.remove('active');
+        var href = lnk.getAttribute('href') || '';
+        var hash = href.indexOf('#') !== -1 ? href.split('#')[1] : '';
+        lnk.classList.toggle('jm-nav-active', !!hash && hash === activeId);
       });
     }
 
@@ -934,34 +939,32 @@
       }
     });
 
-    // --- J. Scroll Reveal Stagger & Card Cursor Glow ---
-    var reveals = document.querySelectorAll('.jm-reveal');
-    if (reveals.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
-      var io = new IntersectionObserver(function (entries) {
-        var batch = 0;
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            var el = entry.target;
-            el.style.transitionDelay = Math.min(batch * 55, 220) + 'ms';
-            el.classList.add('is-visible');
-            io.unobserve(el);
-            batch++;
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-      reveals.forEach(function (el) { io.observe(el); });
-    } else {
-      reveals.forEach(function (el) { el.classList.add('is-visible'); });
+    // --- J. Non-Ghosting Scroll Reveal (Reveals ahead of viewport + fast-scroll sync) ---
+    var reveals = Array.prototype.slice.call(document.querySelectorAll('.jm-reveal'));
+    function revealVisible() {
+      var cutoff = window.innerHeight + 120;
+      reveals.forEach(function (el) {
+        if (el.classList.contains('is-visible')) return;
+        if (el.getBoundingClientRect().top <= cutoff) {
+          el.classList.add('is-visible');
+        }
+      });
     }
 
-    if (!isTouchDevice && !prefersReducedMotion) {
-      document.addEventListener('pointermove', function (e) {
-        var card = e.target.closest('.jm-glass-card, #work .view-showcase');
-        if (!card) return;
-        var rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (e.clientX - rect.left).toFixed(1) + 'px');
-        card.style.setProperty('--my', (e.clientY - rect.top).toFixed(1) + 'px');
-      }, { passive: true });
+    if (reveals.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
+      reveals.forEach(function (el) { io.observe(el); });
+      revealVisible();
+      window.addEventListener('scroll', revealVisible, { passive: true });
+    } else {
+      reveals.forEach(function (el) { el.classList.add('is-visible'); });
     }
 
     // --- K. Subtle Ambient Dust / Tensor-Filament Canvas in #about ---

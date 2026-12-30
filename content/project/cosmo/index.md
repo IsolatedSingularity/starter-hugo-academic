@@ -17,7 +17,7 @@ image:
   filename: featured.jpg
   focal_point: Smart
 url_pdf: "/project/cosmo/cosmo.pdf"
-url_code: "https://github.com/IsolatedSingularity/Cosmic-String-Signals"
+url_code: ""
 url_video: ""
 ---
 

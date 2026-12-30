@@ -35,9 +35,7 @@ categories:
 featured: true
 
 url_pdf: "https://dspace.library.uvic.ca/items/e9304bda-b6e9-47d1-bce2-a0b6b465f239"
-links:
-  - name: UVicSpace
-    url: https://dspace.library.uvic.ca/items/e9304bda-b6e9-47d1-bce2-a0b6b465f239
+links: []
 
 projects:
 - victoria

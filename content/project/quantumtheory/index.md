@@ -17,7 +17,7 @@ image:
   filename: featured.jpg
   focal_point: Smart
 url_pdf: "/project/quantumtheory/bohmian.pdf"
-url_code: "https://github.com/IsolatedSingularity/Quantum-Trajectories/tree/main"
+url_code: ""
 url_video: ""
 ---
 

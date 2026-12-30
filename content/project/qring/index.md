@@ -9,7 +9,7 @@ tags:
   - Cryptography
   - Python
 links:
-  - name: Product Page
+  - name: Product
     url: https://www.btq.com/products/qring
     icon_pack: fas
     icon: link

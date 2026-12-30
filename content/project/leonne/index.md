@@ -13,7 +13,7 @@ links:
     url: https://github.com/btq-ag/Leonne
     icon_pack: fab
     icon: github
-  - name: Quantum Days Slides
+  - name: Slides
     url: https://drive.google.com/file/d/1U6CjpCloC6ouoIY413XRLKbQauclKud8/view?usp=sharing
     icon_pack: fas
     icon: desktop
