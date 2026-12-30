@@ -2,7 +2,7 @@
 # Display name
 title: Jeffrey Morais
 
-avatar_filename: avatar.png
+avatar_filename: avatar.jpg
 
 logo: logo.png
 favicon: favicon.ico
@@ -83,9 +83,6 @@ I build high-performance scientific software and the systems that make it run.
   </a>
   <a class="jm-pill-cta" href="/uploads/AcademicCV.pdf" target="_blank" rel="noopener noreferrer" data-velvet="action.send">
     <i class="ai ai-cv" aria-hidden="true"></i> Academic CV
-  </a>
-  <a class="jm-pill-cta jm-pill-cta--subtle" href="https://ichor.pages.dev/" target="_blank" rel="noopener noreferrer" data-velvet="toggle.on">
-    <i class="fas fa-chess-knight" aria-hidden="true"></i> Ichor (Art &amp; Worlds)
   </a>
 </div>
 

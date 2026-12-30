@@ -7,16 +7,16 @@
   --jm-accent-bright: #eb7c95;
   --jm-accent-soft: rgba(212, 96, 122, 0.18);
   --jm-accent-border: rgba(212, 96, 122, 0.48);
-  --jm-glass: rgba(9, 10, 16, 0.74);
-  --jm-glass-strong: rgba(8, 9, 15, 0.88);
-  --jm-glass-hover: rgba(14, 15, 24, 0.84);
+  --jm-glass: rgba(9, 10, 16, 0.68);
+  --jm-glass-strong: rgba(8, 9, 15, 0.80);
+  --jm-glass-hover: rgba(14, 15, 24, 0.78);
   --jm-border: rgba(255, 255, 255, 0.09);
   --jm-border-hover: rgba(212, 96, 122, 0.45);
   --jm-text: rgba(244, 244, 248, 0.94);
-  --jm-text-muted: rgba(204, 208, 222, 0.76);
-  --jm-serif: "Lora", Georgia, serif;
-  --jm-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --jm-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --jm-text-muted: rgba(204, 208, 222, 0.78);
+  --jm-serif: "Source Serif 4", Georgia, serif;
+  --jm-sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --jm-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
   --jm-radius: 12px;
   --jm-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -199,33 +199,36 @@ a:hover {
 #about,
 #work,
 #publications,
-#projects {
+#talks,
+#projects,
+#fellowships,
+#notes {
   &::before,
   &::after {
     content: "";
     position: absolute;
     left: 0;
     right: 0;
-    height: 110px;
+    height: 32px;
     pointer-events: none;
     z-index: 1;
   }
 
   &::before {
     top: 0;
-    background: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 100%);
   }
 
   &::after {
     bottom: 0;
-    background: linear-gradient(to top, #000000 0%, rgba(0, 0, 0, 0.65) 45%, rgba(0, 0, 0, 0) 100%);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0) 100%);
   }
 }
 
 #about {
   padding-top: 4.5rem !important;
   &::before {
-    height: 60px;
+    height: 20px;
   }
 }
 
@@ -246,13 +249,16 @@ body.jm-inspect-art {
   #about > .container,
   #work > .container,
   #publications > .container,
-  #projects > .container {
+  #talks > .container,
+  #projects > .container,
+  #fellowships > .container,
+  #notes > .container {
     opacity: 0.06;
     pointer-events: none;
   }
 
   .home-section-bg {
-    filter: brightness(0.95) !important;
+    filter: brightness(1) !important;
     transition: filter 0.45s var(--jm-ease);
   }
 }
@@ -330,15 +336,40 @@ body.jm-inspect-art {
   }
 }
 
+.jm-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 0.45rem;
+
+  .jm-eyebrow {
+    margin-bottom: 0;
+  }
+}
+
 .jm-eyebrow {
   display: inline-block;
   font-family: var(--jm-mono);
   font-size: 0.71rem;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #f09bb0;
   margin-bottom: 0.45rem;
+}
+
+.jm-eyebrow-date {
+  font-family: var(--jm-mono);
+  font-size: 0.71rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 244, 0.72);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .jm-glass-panel,
@@ -822,43 +853,9 @@ body.jm-inspect-art {
 }
 
 .jm-talk-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
-  padding: 1.4rem 1.6rem;
-
-  @media (min-width: 768px) {
-    grid-template-columns: 170px 1fr;
-    gap: 1.5rem;
-    align-items: start;
-  }
-}
-
-.jm-talk-date {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding-top: 0.15rem;
-}
-
-.jm-mono-badge {
-  display: inline-block;
-  width: fit-content;
-  font-family: var(--jm-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  color: #ffffff;
-  background: rgba(212, 96, 122, 0.24);
-  border: 1px solid rgba(212, 96, 122, 0.52);
-  border-radius: 6px;
-  padding: 0.22rem 0.58rem;
-}
-
-.jm-talk-venue {
-  font-family: var(--jm-sans);
-  font-size: 0.84rem;
-  color: var(--jm-text-muted);
+  padding: 1.4rem 1.6rem;
 }
 
 .jm-talk-body {
@@ -1278,27 +1275,6 @@ body.jm-inspect-art {
   text-align: center;
   max-width: 720px;
   margin: 0 auto;
-}
-
-.jm-ichor-bridge {
-  display: inline-block;
-  padding: 0.85rem 1.35rem;
-  border-radius: 12px;
-  background: rgba(212, 96, 122, 0.08);
-  border: 1px dashed rgba(212, 96, 122, 0.38);
-  margin-bottom: 1.75rem;
-
-  p {
-    margin: 0.15rem 0 0;
-    font-size: 0.9rem;
-    color: var(--jm-text-muted);
-
-    a {
-      color: var(--jm-accent-bright);
-      font-family: var(--jm-mono);
-      font-size: 0.85rem;
-    }
-  }
 }
 
 .jm-friends-line {

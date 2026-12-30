@@ -435,45 +435,12 @@
     progressBar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(progressBar);
 
-    // --- B. Navbar Utility Controls (Velvet Sound + Inspect Artwork) ---
+    // --- B. Navbar Utility Control (Inspect Artwork) ---
     var navRight = document.querySelector('#navbar-main .nav-icons');
-    var soundBtn = null;
     var artBtn = null;
     var artBanner = null;
 
-    function updateSoundBtn() {
-      if (!soundBtn) return;
-      var m = VelvetAudio.isMuted();
-      soundBtn.classList.toggle('is-muted', m);
-      soundBtn.classList.toggle('is-active', !m);
-      soundBtn.setAttribute('aria-pressed', String(!m));
-      soundBtn.setAttribute('title', m ? 'Enable Velvet UI sounds' : 'Mute Velvet UI sounds');
-      soundBtn.innerHTML = '<i class="fas ' + (m ? 'fa-volume-mute' : 'fa-volume-up') + '" aria-hidden="true"></i><span class="jm-util-label">' + (m ? 'Muted' : 'Sound') + '</span>';
-    }
-
     if (navRight) {
-      var soundLi = document.createElement('li');
-      soundLi.className = 'nav-item d-flex align-items-center';
-      soundBtn = document.createElement('button');
-      soundBtn.type = 'button';
-      soundBtn.className = 'jm-nav-util-btn';
-      soundBtn.setAttribute('aria-label', 'Toggle UI sound');
-      updateSoundBtn();
-      soundBtn.addEventListener('click', function () {
-        var nextMuted = !VelvetAudio.isMuted();
-        VelvetAudio.setMuted(nextMuted);
-        updateSoundBtn();
-        if (!nextMuted) {
-          VelvetAudio.play('ui.confirm', true);
-          showToast('Velvet UI sound enabled');
-        } else {
-          VelvetAudio.play('toggle.off', true);
-          showToast('UI sound muted');
-        }
-      });
-      soundLi.appendChild(soundBtn);
-      navRight.appendChild(soundLi);
-
       // Inspect Artwork toggle (homepage only)
       if (document.getElementById('about') && document.getElementById('work')) {
         var artLi = document.createElement('li');
@@ -600,7 +567,7 @@
     drawer.setAttribute('aria-hidden', 'true');
     drawer.innerHTML =
       '<div class="jm-drawer-header">' +
-        '<div><span class="jm-eyebrow" id="jm-drawer-eyebrow"></span><h3 id="jm-drawer-title"></h3></div>' +
+        '<div style="flex:1;min-width:0;"><div class="jm-meta-row"><span class="jm-eyebrow" id="jm-drawer-eyebrow"></span><span class="jm-eyebrow-date" id="jm-drawer-date"></span></div><h3 id="jm-drawer-title"></h3></div>' +
         '<button type="button" class="jm-drawer-close" aria-label="Close preview" data-velvet="drawer.close"><i class="fas fa-times" aria-hidden="true"></i></button>' +
       '</div>' +
       '<div class="jm-drawer-body">' +
@@ -624,6 +591,7 @@
 
     function openDrawer(data) {
       document.getElementById('jm-drawer-eyebrow').textContent = data.eyebrow || '';
+      document.getElementById('jm-drawer-date').textContent = data.date || '';
       document.getElementById('jm-drawer-title').textContent = data.title || '';
       var figWrap = document.getElementById('jm-drawer-figure-wrap');
       var imgEl = document.getElementById('jm-drawer-img');
@@ -701,6 +669,7 @@
         var rawMethods = card.getAttribute('data-methods') || '';
         openDrawer({
           eyebrow: card.getAttribute('data-eyebrow'),
+          date: card.getAttribute('data-date'),
           title: card.getAttribute('data-title'),
           img: card.getAttribute('data-img'),
           advisor: card.getAttribute('data-advisor'),
@@ -712,29 +681,36 @@
       });
     });
 
-    // --- E. Enrich #work Cards with Eyebrows, Reveal & Quick Preview ---
+    // --- E. Enrich #work Cards with Eyebrows (Left Descriptor, Right Date), Reveal & Quick Preview ---
     var workMeta = {
-      '/project/dmrjtensor/': { eyebrow: 'FEATURED // JULIA · OPEN-SOURCE HPC', methods: ['Julia', 'Tensor Networks', 'DMRG', 'Block-Sparse Linear Algebra', 'HPC'] },
-      '/project/qldpc/': { eyebrow: 'BTQ TECHNOLOGIES // 2025 · QEC TOOLKIT', methods: ['Python', 'Qiskit', 'qLDPC Codes', 'Belief Propagation', '3D Visualization'] },
-      '/project/tqnn/': { eyebrow: 'FUDAN UNIVERSITY // 2024 · PYTHON PACKAGE', methods: ['Python', 'TQFT', 'Tensor Networks', 'QML', 'CI / pytest'] },
-      '/project/leonne/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · CONSENSUS', methods: ['Python', 'Topological Data Analysis', 'Post-Quantum Consensus', 'QKD'] },
-      '/project/qring/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · RANDOMNESS', methods: ['Python', 'Solidity', 'QRNG', 'Consensus Validation'] },
-      '/project/basiq/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · INTERNAL & PARTNER', methods: ['TypeScript', 'Next.js', 'Domain LLM Systems', 'Quantum Education'] },
-      '/project/qbyte/': { eyebrow: 'BTQ TECHNOLOGIES // 2024 · RISK ANALYTICS', methods: ['TypeScript', 'Post-Quantum Migration', 'Cryptographic Risk Modeling'] }
+      '/project/dmrjtensor/': { desc: 'Featured - Julia Open-Source HPC', date: '2026', methods: ['Julia', 'Tensor Networks', 'DMRG', 'Block-Sparse Linear Algebra', 'HPC'] },
+      '/project/qldpc/': { desc: 'BTQ Technologies - QEC Toolkit', date: '2025', methods: ['Python', 'Qiskit', 'qLDPC Codes', 'Belief Propagation', '3D Visualization'] },
+      '/project/tqnn/': { desc: 'Fudan University - Python Package', date: '2024', methods: ['Python', 'TQFT', 'Tensor Networks', 'QML', 'CI / pytest'] },
+      '/project/leonne/': { desc: 'BTQ Technologies - Consensus', date: '2024', methods: ['Python', 'Topological Data Analysis', 'Post-Quantum Consensus', 'QKD'] },
+      '/project/qring/': { desc: 'BTQ Technologies - Randomness', date: '2024', methods: ['Python', 'Solidity', 'QRNG', 'Consensus Validation'] },
+      '/project/basiq/': { desc: 'BTQ Technologies - Internal & Partner', date: '2024', methods: ['TypeScript', 'Next.js', 'Domain LLM Systems', 'Quantum Education'] },
+      '/project/qbyte/': { desc: 'BTQ Technologies - Risk Analytics', date: '2024', methods: ['TypeScript', 'Post-Quantum Migration', 'Cryptographic Risk Modeling'] }
     };
 
     document.querySelectorAll('#work .view-showcase').forEach(function (card) {
       card.classList.add('jm-reveal');
       var titleLink = card.querySelector('.article-title a');
       var href = titleLink ? titleLink.getAttribute('href') : '';
-      var meta = workMeta[href] || { eyebrow: 'ENGINEERING // PRODUCTION SOFTWARE', methods: [] };
+      var meta = workMeta[href] || { desc: 'Engineering - Production Software', date: '', methods: [] };
 
       var titleWrap = card.querySelector('.article-title');
-      if (titleWrap && !card.querySelector('.jm-eyebrow')) {
+      if (titleWrap && !card.querySelector('.jm-meta-row')) {
+        var row = document.createElement('div');
+        row.className = 'jm-meta-row';
         var eb = document.createElement('span');
         eb.className = 'jm-eyebrow';
-        eb.textContent = meta.eyebrow;
-        titleWrap.parentNode.insertBefore(eb, titleWrap);
+        eb.textContent = meta.desc;
+        var dt = document.createElement('span');
+        dt.className = 'jm-eyebrow-date';
+        dt.textContent = meta.date;
+        row.appendChild(eb);
+        row.appendChild(dt);
+        titleWrap.parentNode.insertBefore(row, titleWrap);
       }
 
       var btnLinks = card.querySelector('.btn-links');
@@ -760,7 +736,8 @@
             extras.push({ href: a.getAttribute('href'), external: true, html: a.innerHTML });
           });
           openDrawer({
-            eyebrow: meta.eyebrow,
+            eyebrow: meta.desc,
+            date: meta.date,
             title: titleLink ? titleLink.textContent.trim() : '',
             img: img ? img.getAttribute('src') : '',
             advisor: '',
@@ -937,7 +914,6 @@
       if (!trigger) return;
       // Avoid double-triggering elements that play their own role sound
       if (
-        trigger === soundBtn ||
         trigger === artBtn ||
         trigger.id === 'jm-crest-trigger' ||
         trigger.classList.contains('jm-copy-email') ||
@@ -1111,7 +1087,6 @@
       var notes = [
         'Observation collapses the eigenstate.',
         'S = -Tr(ρ ln ρ) — entanglement remembers.',
-        'More worlds live at ichor.pages.dev.',
         'Still scrolling? You are thorough.'
       ];
       var nIdx = 0;
